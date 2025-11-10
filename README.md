@@ -18,15 +18,7 @@ dotfiles/
 │   ├── zsh/               # Zsh設定
 │   │   ├── .zshrc        # メインZsh設定ファイル
 │   │   ├── aliases/      # エイリアス設定（分類別）
-│   │   │   ├── git.zsh
-│   │   │   ├── shell.zsh
-│   │   │   └── tools.zsh
 │   │   └── tools/        # 外部ツール設定
-│   │       ├── completion.zsh
-│   │       ├── atcoder.zsh
-│   │       ├── fzf.zsh
-│   │       ├── zoxide.zsh
-│   │       └── utils.zsh
 │   ├── yabai/             # Yabai（ウィンドウマネージャー）
 │   ├── skhd/              # Skhd（キーボードショートカット）
 │   ├── nvim/              # Neovim
