@@ -1,0 +1,38 @@
+# MCP Servers Management with mise
+# Run: mise run install-mcp-servers
+
+[tasks."install-mcp-servers"]
+description = "Install all MCP servers for Claude Code"
+run = [
+    "echo 'Installing MCP servers...'",
+    "mise run install-playwright",
+    "mise run install-serena", 
+    "mise run install-context7",
+    "echo 'All MCP servers installed successfully!'"
+]
+
+[tasks."install-playwright"]
+description = "Install Playwright MCP server"
+run = "claude mcp add playwright -s user -- npx @playwright/mcp@latest"
+
+[tasks."install-serena"]
+description = "Install Serena MCP server"
+run = "claude mcp add serena -s user -- uvx --from git+https://github.com/oraios/serena serena-mcp-server --context ide-assistant --project $(pwd)"
+
+[tasks."install-context7"]  
+description = "Install Context7 MCP server"
+run = "claude mcp add context7 -s user -- npx -y @upstash/context7-mcp"
+
+[tasks."list-mcp-servers"]
+description = "List installed MCP servers"
+run = "claude mcp list"
+
+[tasks."remove-mcp-servers"]
+description = "Remove all MCP servers"
+run = [
+    "echo 'Removing MCP servers...'",
+    "claude mcp remove playwright -s user || true",
+    "claude mcp remove serena -s user || true", 
+    "claude mcp remove context7 -s user || true",
+    "echo 'MCP servers removed!'"
+]

@@ -1,0 +1,9 @@
+[core]
+	editor = nvim
+[sequence]
+	editor = nvim
+[init]
+	defaultBranch = main
+[include]
+	# ローカルの個人設定（名前・メールアドレスなど）
+	path = ~/.config/git/.gitconfig.local

@@ -1,0 +1,14 @@
+# ツール系のエイリアス
+
+# Neovim
+alias vi='nvim'
+# Python
+alias python='python3'
+alias pip='pip3'
+alias py='python3'
+# Claude Code
+alias c='claude'
+# PLaMo
+alias translate='plamo-translate'
+# Lazydocker
+alias lzd='lazydocker'

@@ -1,0 +1,9 @@
+.credentials.json
+local/
+projects/
+shell-snapshots/
+statsig/
+todos/
+.serena/memories/
+file-history/
+history.jsonl

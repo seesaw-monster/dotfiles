@@ -1,0 +1,11 @@
+# Git個人設定テンプレート
+# このファイルを ~/.config/git/.gitconfig.local にコピーして使用してください
+#
+# コピーコマンド:
+# cp ~/.config/git/.gitconfig.local.template ~/.config/git/.gitconfig.local
+#
+# その後、YOUR_NAME と YOUR_EMAIL を実際の値に置き換えてください
+
+[user]
+	name = YOUR_NAME
+	email = YOUR_EMAIL
