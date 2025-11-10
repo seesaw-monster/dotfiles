@@ -170,7 +170,7 @@ create_symlink "$DOTFILES_DIR/.config/skhd" "$HOME/.config/skhd"
 
 # Claude設定
 echo_info "Claude設定をインストール中..."
-create_symlink "$DOTFILES_DIR/.config/claude" "$HOME/.config/claude"
+create_symlink "$DOTFILES_DIR/.config/claude" "$HOME/.claude"
 
 echo ""
 
