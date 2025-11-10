@@ -78,6 +78,22 @@ check_homebrew() {
     fi
 }
 
+# Caskアプリケーションを安全にインストール
+install_cask_if_needed() {
+    local cask_name=$1
+
+    if brew list --cask "$cask_name" &> /dev/null; then
+        echo_info "$cask_name: インストール済み"
+    else
+        echo_info "$cask_name をインストールしています..."
+        if brew install --cask "$cask_name"; then
+            echo_info "$cask_name のインストールが完了しました"
+        else
+            echo_warning "$cask_name のインストールに失敗しました（スキップします）"
+        fi
+    fi
+}
+
 # ==============================================
 # メインセットアップ処理
 # ==============================================
@@ -110,7 +126,7 @@ brew install koekeishiya/formulae/yabai
 brew install koekeishiya/formulae/skhd
 
 # ターミナル
-brew install --cask wezterm
+install_cask_if_needed wezterm
 
 echo_info "パッケージのインストールが完了しました"
 echo ""
