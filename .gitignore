@@ -21,9 +21,6 @@ ssh/config
 # mise ローカル設定
 .config/mise/config.local.toml
 
-# Claude設定（APIキーなど）
-**/claude/settings.json
-
 # Claude デバッグファイル
 **/claude/debug/
 
