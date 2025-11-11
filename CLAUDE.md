@@ -1,0 +1,168 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## リポジトリ概要
+
+macOS環境の設定ファイル（dotfiles）を一元管理するリポジトリ。Git、Zsh、Neovim、WezTerm、Yabai、Skhdなどの設定と、自動セットアップスクリプトを含む。
+
+## プロジェクト構造
+
+```
+dotfiles/
+├── .bin/
+│   └── setup_mac.sh          # macOS完全セットアップスクリプト
+├── .config/
+│   ├── git/                  # Git設定
+│   │   ├── .gitconfig       # メイン設定（シンボリックリンク用）
+│   │   ├── .gitconfig.local.template  # 個人情報テンプレート
+│   │   └── ignore           # グローバルignoreファイル
+│   ├── zsh/                  # Zsh設定
+│   │   ├── .zshrc           # メイン設定ファイル
+│   │   ├── aliases/         # エイリアス設定（git.zsh, shell.zsh, tools.zsh）
+│   │   └── tools/           # 外部ツール設定（atcoder.zsh, completion.zsh, fzf.zsh, utils.zsh, zoxide.zsh）
+│   ├── nvim/                 # Neovim設定
+│   ├── wezterm/              # WezTermターミナル設定
+│   ├── yabai/                # Yabaiウィンドウマネージャー設定
+│   ├── skhd/                 # Skhdキーボードショートカット設定
+│   ├── mise/                 # mise タスク管理設定
+│   │   ├── config.toml       # 汎用タスク定義
+│   │   └── config.local.toml.template  # 個人設定テンプレート
+│   └── claude/               # Claude Code設定
+│       ├── CLAUDE.md         # グローバルClaude設定（~/.claude/にシンボリックリンク）
+│       ├── mise.toml         # MCPサーバー管理タスク定義
+│       ├── scripts/          # 管理スクリプト
+│       └── commands/         # カスタムスラッシュコマンド
+└── README.md                 # セットアップドキュメント
+```
+
+## 重要な原則
+
+### シンボリックリンク管理
+- このリポジトリの設定ファイルは、ホームディレクトリにシンボリックリンクとして配置される
+- セットアップスクリプトは既存ファイルを `~/.dotfiles_backup_YYYYMMDD_HHMMSS/` に自動バックアップ
+- 設定変更時は、リポジトリ内のファイルを直接編集すること（シンボリックリンク経由で反映される）
+
+### 個人情報の取り扱い
+- `.gitconfig.local` は `.gitignore` で除外されており、個人情報（名前・メールアドレス）を含む
+- `config.local.toml` は `.gitignore` で除外されており、個人/会社固有のタスクを含む
+- テンプレートファイル（`.gitconfig.local.template`、`config.local.toml.template`）から生成し、実際の値を設定する
+- その他の認証情報や個人情報も同様に `.gitignore` で除外すること
+
+## セットアップコマンド
+
+### 初回セットアップ（新規macOS環境）
+```bash
+# リポジトリをクローン
+git clone git@github.com:seesaw-monster/dotfiles.git ~/dotfiles
+cd ~/dotfiles
+
+# 完全セットアップを実行（Homebrew + パッケージ + Dotfiles）
+./.bin/setup_mac.sh
+
+# Git個人情報を設定
+vim ~/.config/git/.gitconfig.local
+
+# シェルを再起動
+exec $SHELL
+```
+
+### 既存環境への適用
+```bash
+# setup_mac.sh を実行すると、既存設定は自動的にバックアップされる
+./.bin/setup_mac.sh
+```
+
+## MCP サーバー管理
+
+### mise を使用したインストール（推奨）
+```bash
+# 全MCPサーバーを一括インストール
+mise run install-mcp-servers
+
+# 個別インストール
+mise run install-playwright
+mise run install-serena
+mise run install-context7
+
+# インストール済みサーバー確認
+mise run list-mcp-servers
+
+# 全サーバー削除
+mise run remove-mcp-servers
+```
+
+### スクリプトを直接実行
+```bash
+chmod +x scripts/install-mcp-servers.sh
+./scripts/install-mcp-servers.sh
+```
+
+## カスタムスラッシュコマンド
+
+### `/make-pr`
+```bash
+/make-pr <branch-name>
+```
+指定ブランチに対するPRを作成。
+
+### `/issue-handling`
+```bash
+/issue-handling <issue-number>
+```
+新しいブランチを作成してIssueに取り組む。GitHub上の画像リンクがあれば `gh-asset` を使ってダウンロード。
+
+### `/review-handling`
+```bash
+/review-handling <pr-number>
+```
+PR上のコメント・suggestionを精査して対応。変更があれば `git push` まで実行。
+
+## アーキテクチャ
+
+### セットアップスクリプト（`.bin/setup_mac.sh`）
+- 冪等性を保証：複数回実行しても安全
+- バックアップ機能：既存設定を `$BACKUP_DIR` に自動保存
+- Homebrewのインストールチェックと自動インストール
+- Apple Siliconの自動検出とPATH設定
+- エラーハンドリング：`set -e` で途中失敗時に停止
+- Caskアプリケーションのフェイルセーフインストール（失敗時もスキップして継続）
+
+### Zsh設定の分離アーキテクチャ
+- `.zshrc`: メインエントリーポイント
+- `aliases/`: 機能別にエイリアスを分割（git、shell、tools）
+- `tools/`: 外部ツールごとの設定を分離（atcoder、completion、fzf、utils、zoxide）
+- 分離により、各機能の有効/無効が容易
+
+### Git設定の階層化
+1. `.gitconfig`: 共有可能な一般設定
+2. `.gitconfig.local`: 個人情報（gitignore除外）
+3. `ignore`: グローバルignoreルール
+
+`.gitconfig` から `.gitconfig.local` をインクルードすることで、個人情報の分離を実現。
+
+### mise設定の階層化
+1. `config.toml`: 汎用的なタスク定義（yabai、devcontainer など）
+2. `config.local.toml`: 個人/会社固有のタスク（gitignore除外）
+
+Git設定と同様のパターンで、汎用設定と個人設定を分離。
+
+## 日本語出力ルール
+
+以下の項目は日本語で出力：
+- 実行中のメッセージ
+- markdownファイル
+
+それ以外（コード、コメント、英語が自然な箇所）は英語で出力。
+
+## コーディング規約
+
+### コメント
+- コード中のコメントにIssue番号を含めない
+- Issue番号は git commit メッセージや PR の説明に記載
+
+### 自動更新ファイル
+変更時に必要に応じて更新：
+- `README.md`
+- `CLAUDE.md`
+- `.architecture-decisions/*.md`: 新規実装や改修の記録

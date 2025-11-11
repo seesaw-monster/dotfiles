@@ -18,6 +18,9 @@ ssh/config
 .gitconfig.local
 **/settings.local.json
 
+# mise ローカル設定
+.config/mise/config.local.toml
+
 # Claude設定（APIキーなど）
 **/claude/settings.json
 

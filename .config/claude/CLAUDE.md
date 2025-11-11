@@ -9,6 +9,8 @@
 指定されていないものについては英語で出力するようにしてください
 
 - 実行中のメッセージ
+- コメント: コード中のコメント
+- git 操作: commit, PR 等のメッセージ
 - markdown ファイル
 
 # コーディング規約
@@ -24,7 +26,7 @@
 - ライブラリの最新ドキュメントを取得
 - プログラミング時の正確なAPIリファレンス確認
 
-## playwright  
+## playwright
 - ブラウザ自動化とテスト
 - Web アプリケーションの動作確認
 
@@ -67,7 +69,7 @@ chmod +x scripts/install-mcp-servers.sh
 # Playwright MCP サーバー
 claude mcp add playwright -s user -- npx @playwright/mcp@latest
 
-# Serena MCP サーバー  
+# Serena MCP サーバー
 claude mcp add serena -s user -- uvx --from git+https://github.com/oraios/serena serena-mcp-server --context ide-assistant --project $(pwd)
 
 # Context7 MCP サーバー
@@ -94,4 +96,3 @@ Webブラウザの自動起動を無効にする場合：
 # ~/.serena/serena_config.yml で以下を設定
 web_dashboard_open_on_launch: false
 ```
-

@@ -168,6 +168,18 @@ create_symlink "$DOTFILES_DIR/.config/yabai" "$HOME/.config/yabai"
 echo_info "Skhd設定をインストール中..."
 create_symlink "$DOTFILES_DIR/.config/skhd" "$HOME/.config/skhd"
 
+# Mise設定
+echo_info "Mise設定をインストール中..."
+create_symlink "$DOTFILES_DIR/.config/mise" "$HOME/.config/mise"
+
+# config.local.toml の確認
+if [ ! -f "$HOME/.config/mise/config.local.toml" ]; then
+    echo_warning "~/.config/mise/config.local.toml が存在しません"
+    echo_info "テンプレートからコピーしています..."
+    cp "$DOTFILES_DIR/.config/mise/config.local.toml.template" "$HOME/.config/mise/config.local.toml"
+    echo_warning "~/.config/mise/config.local.toml を編集して、個人固有のタスクを設定してください"
+fi
+
 # Claude設定
 echo_info "Claude設定をインストール中..."
 create_symlink "$DOTFILES_DIR/.config/claude" "$HOME/.claude"
@@ -203,12 +215,15 @@ echo_info "次のステップ:"
 echo "  1. ~/.config/git/.gitconfig.local を編集して個人情報を設定"
 echo "     vim ~/.config/git/.gitconfig.local"
 echo ""
-echo "  2. YabaiとSkhdのアクセシビリティ権限を設定"
+echo "  2. ~/.config/mise/config.local.toml を編集して個人固有のタスクを設定"
+echo "     vim ~/.config/mise/config.local.toml"
+echo ""
+echo "  3. YabaiとSkhdのアクセシビリティ権限を設定"
 echo "     システム設定 > プライバシーとセキュリティ > アクセシビリティ"
 echo ""
-echo "  3. シェルを再起動"
+echo "  4. シェルを再起動"
 echo "     exec \$SHELL"
 echo ""
-echo "  4. 必要に応じて追加のHomebrewパッケージをインストール"
+echo "  5. 必要に応じて追加のHomebrewパッケージをインストール"
 echo "     brew bundle # Brewfileがある場合"
 echo ""
