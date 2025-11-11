@@ -1,0 +1,17 @@
+# mise 個人設定テンプレート
+# このファイルを ~/.config/mise/config.local.toml にコピーして使用してください
+#
+# 個人/会社固有のタスクをここに定義します
+
+# 例: 会社固有のツール起動
+# [tasks.launch-tool]
+# description = "ツールの起動"
+# run = "~/path/to/tool"
+
+# 例: 環境固有のFTP接続
+# [tasks.ftp-server]
+# description = "サーバーへのFTP接続"
+# run = """
+# read -p "IPアドレス: " ip
+# ftp $ip
+# """
