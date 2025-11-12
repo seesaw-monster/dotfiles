@@ -6,3 +6,5 @@
 - 参考: https://github.com/YuitoSato/gh-asset
 
 実装で曖昧な箇所があればユーザーに回答を要求してください
+
+git add, commit 操作は不要です
