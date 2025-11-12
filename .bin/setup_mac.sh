@@ -68,10 +68,11 @@ check_homebrew() {
         echo_info "Homebrewをインストールしています..."
         /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
-        # Apple Silicon Macの場合、PATHを設定
+        # Homebrew初期化（.zprofileで管理）
         if [[ $(uname -m) == "arm64" ]]; then
-            echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
             eval "$(/opt/homebrew/bin/brew shellenv)"
+        else
+            eval "$(/usr/local/bin/brew shellenv 2>/dev/null || true)"
         fi
     else
         echo_info "Homebrew: インストール済み"
@@ -150,6 +151,7 @@ fi
 # Zsh設定
 echo_info "Zsh設定をインストール中..."
 create_symlink "$DOTFILES_DIR/.config/zsh" "$HOME/.config/zsh"
+create_symlink "$DOTFILES_DIR/.config/zsh/.zprofile" "$HOME/.zprofile"
 create_symlink "$DOTFILES_DIR/.config/zsh/.zshrc" "$HOME/.zshrc"
 
 # Neovim設定

@@ -21,6 +21,9 @@ ssh/config
 # mise ローカル設定
 .config/mise/config.local.toml
 
+# 個人用テンプレート（個人情報を含む）
+docs/template/i-report.md
+
 # Claude デバッグファイル
 **/claude/debug/
 

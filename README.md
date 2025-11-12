@@ -9,13 +9,15 @@ dotfiles/
 ├── .gitignore              # 認証情報・個人情報の除外設定
 ├── README.md               # このファイル
 ├── .bin/                   # 実行可能スクリプト
-│   └── setup_mac.sh       # macOS完全セットアップスクリプト
+│   ├── setup_mac.sh       # macOS完全セットアップスクリプト
+│   └── i-report.sh        # 業務用作業報告自動生成
 ├── .config/                # アプリケーション設定
 │   ├── git/               # Git設定
 │   │   ├── .gitconfig    # Git設定ファイル（個人情報なし）
 │   │   ├── .gitconfig.local.template  # 個人情報設定テンプレート
 │   │   └── ignore        # グローバルignoreファイル
 │   ├── zsh/               # Zsh設定
+│   │   ├── .zprofile     # ログイン時設定（Homebrew、PATH）
 │   │   ├── .zshrc        # メインZsh設定ファイル
 │   │   ├── aliases/      # エイリアス設定（分類別）
 │   │   └── tools/        # 外部ツール設定
@@ -51,12 +53,25 @@ cd ~/dotfiles
    # YOUR_NAME と YOUR_EMAIL を実際の値に置き換える
    ```
 
-2. **シェルを再起動**
+2. **i-reportテンプレートを設定（業務用作業報告を使用する場合）**
+   ```bash
+   # テンプレートから個人用ファイルを作成
+   cp ~/dotfiles/docs/template/i-report.md.template ~/dotfiles/docs/template/i-report.md
+
+   # YOUR_NAMEを実際の名前に置き換え
+   vim ~/dotfiles/docs/template/i-report.md
+   ```
+
+3. **シェルを再起動**
    ```bash
    exec $SHELL
    ```
 
-3. **YabaiとSkhdのアクセシビリティ権限を設定**
+   `.zprofile` が読み込まれ、以下が自動設定されます：
+   - Homebrew初期化（Apple Silicon/Intel自動判定）
+   - `~/dotfiles/.bin` がPATHに追加される（`i-report.sh` などがどこからでも実行可能に）
+
+4. **YabaiとSkhdのアクセシビリティ権限を設定**
    - システム設定 > プライバシーとセキュリティ > アクセシビリティ
    - yabaiとskhdにチェックを入れる
 
@@ -64,3 +79,26 @@ cd ~/dotfiles
 
 インストールスクリプトは既存の設定ファイルを自動的にバックアップします：
 - バックアップ先: `~/.dotfiles_backup_YYYYMMDD_HHMMSS/`
+
+## 🛠️ ユーティリティスクリプト
+
+### i-report.sh - 業務用作業報告自動生成
+
+朝の業務報告を自動生成してクリップボードにコピーします。
+
+```bash
+# シェル再起動後、どこからでも実行可能
+i-report.sh
+```
+
+**機能**:
+- `docs/template/i-report.md` を読み込み
+- `YYYY/MM/DD` を今日の日付に自動置換
+- 結果をクリップボードにコピー
+- ペースト（Cmd+V）で使用可能
+
+**初回セットアップ**（上記「インストール後の設定」を参照）:
+```bash
+cp ~/dotfiles/docs/template/i-report.md.template ~/dotfiles/docs/template/i-report.md
+vim ~/dotfiles/docs/template/i-report.md  # YOUR_NAMEを実際の名前に置き換え
+```

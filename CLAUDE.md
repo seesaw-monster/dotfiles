@@ -11,13 +11,15 @@ macOS環境の設定ファイル（dotfiles）を一元管理するリポジト�
 ```
 dotfiles/
 ├── .bin/
-│   └── setup_mac.sh          # macOS完全セットアップスクリプト
+│   ├── setup_mac.sh          # macOS完全セットアップスクリプト
+│   └── i-report.sh           # 業務用朝の作業報告自動生成
 ├── .config/
 │   ├── git/                  # Git設定
 │   │   ├── .gitconfig       # メイン設定（シンボリックリンク用）
 │   │   ├── .gitconfig.local.template  # 個人情報テンプレート
 │   │   └── ignore           # グローバルignoreファイル
 │   ├── zsh/                  # Zsh設定
+│   │   ├── .zprofile        # ログイン時設定（Homebrew、PATH）
 │   │   ├── .zshrc           # メイン設定ファイル
 │   │   ├── aliases/         # エイリアス設定（git.zsh, shell.zsh, tools.zsh）
 │   │   └── tools/           # 外部ツール設定（atcoder.zsh, completion.zsh, fzf.zsh, utils.zsh, zoxide.zsh）
@@ -46,7 +48,8 @@ dotfiles/
 ### 個人情報の取り扱い
 - `.gitconfig.local` は `.gitignore` で除外されており、個人情報（名前・メールアドレス）を含む
 - `config.local.toml` は `.gitignore` で除外されており、個人/会社固有のタスクを含む
-- テンプレートファイル（`.gitconfig.local.template`、`config.local.toml.template`）から生成し、実際の値を設定する
+- `docs/template/i-report.md` は `.gitignore` で除外されており、個人情報（名前）を含む
+- テンプレートファイル（`.gitconfig.local.template`、`config.local.toml.template`、`i-report.md.template`）から生成し、実際の値を設定する
 - その他の認証情報や個人情報も同様に `.gitignore` で除外すること
 
 ## セットアップコマンド
@@ -63,9 +66,17 @@ cd ~/dotfiles
 # Git個人情報を設定
 vim ~/.config/git/.gitconfig.local
 
-# シェルを再起動
+# i-reportテンプレートを設定
+cp ~/dotfiles/docs/template/i-report.md.template ~/dotfiles/docs/template/i-report.md
+vim ~/dotfiles/docs/template/i-report.md  # YOUR_NAMEを実際の名前に置き換え
+
+# シェルを再起動（.zprofileが読み込まれ、PATHが設定される）
 exec $SHELL
 ```
+
+**注意**: `.zprofile` はGit管理下にあり、以下が自動設定されます：
+- Homebrew初期化（Apple Silicon/Intel自動判定）
+- `~/dotfiles/.bin` へのPATH追加（`i-report.sh` などが実行可能に）
 
 ### 既存環境への適用
 ```bash
@@ -96,6 +107,30 @@ mise run remove-mcp-servers
 ```bash
 chmod +x scripts/install-mcp-servers.sh
 ./scripts/install-mcp-servers.sh
+```
+
+## ユーティリティスクリプト
+
+### i-report.sh - 業務用朝の作業報告自動生成
+```bash
+# 実行
+~/dotfiles/.bin/i-report.sh
+
+# または、PATHに追加している場合
+i-report.sh
+```
+
+**機能**:
+- `docs/template/i-report.md` を読み込み
+- `YYYY/MM/DD` を今日の日付に自動置換
+- 結果をクリップボードにコピー
+
+**初回セットアップ**:
+```bash
+# テンプレートから個人用ファイルを作成
+cp ~/dotfiles/docs/template/i-report.md.template ~/dotfiles/docs/template/i-report.md
+# YOUR_NAMEを実際の名前に置き換え
+vim ~/dotfiles/docs/template/i-report.md
 ```
 
 ## カスタムスラッシュコマンド
@@ -129,10 +164,12 @@ PR上のコメント・suggestionを精査して対応。変更があれば `git
 - Caskアプリケーションのフェイルセーフインストール（失敗時もスキップして継続）
 
 ### Zsh設定の分離アーキテクチャ
-- `.zshrc`: メインエントリーポイント
+- `.zprofile`: ログイン時設定（Homebrew初期化、PATH設定）
+- `.zshrc`: メインエントリーポイント（プラグイン、エイリアス）
 - `aliases/`: 機能別にエイリアスを分割（git、shell、tools）
 - `tools/`: 外部ツールごとの設定を分離（atcoder、completion、fzf、utils、zoxide）
 - 分離により、各機能の有効/無効が容易
+- `.zprofile` で `~/dotfiles/.bin` をPATHに追加することで、スクリプトが全環境で実行可能
 
 ### Git設定の階層化
 1. `.gitconfig`: 共有可能な一般設定
