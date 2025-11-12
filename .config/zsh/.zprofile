@@ -4,3 +4,6 @@ eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shell
 
 # Add dotfiles scripts to PATH
 export PATH="$HOME/dotfiles/.bin:$PATH"
+
+# Go
+export PATH="$HOME/go/bin:$PATH"
