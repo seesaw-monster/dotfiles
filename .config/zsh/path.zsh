@@ -1,0 +1,8 @@
+# PATH configuration
+# This file is sourced by .zshrc for both login and non-login shells
+
+# Add dotfiles scripts to PATH
+export PATH="$HOME/dotfiles/.bin:$PATH"
+
+# Go
+export PATH="$HOME/go/bin:$PATH"

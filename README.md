@@ -17,8 +17,9 @@ dotfiles/
 │   │   ├── .gitconfig.local.template  # 個人情報設定テンプレート
 │   │   └── ignore        # グローバルignoreファイル
 │   ├── zsh/               # Zsh設定
-│   │   ├── .zprofile     # ログイン時設定（Homebrew、PATH）
+│   │   ├── .zprofile     # ログイン時設定（Homebrew初期化）
 │   │   ├── .zshrc        # メインZsh設定ファイル
+│   │   ├── path.zsh      # PATH設定専用ファイル
 │   │   ├── aliases/      # エイリアス設定（分類別）
 │   │   └── tools/        # 外部ツール設定
 │   ├── yabai/             # Yabai（ウィンドウマネージャー）
@@ -67,9 +68,9 @@ cd ~/dotfiles
    exec $SHELL
    ```
 
-   `.zprofile` が読み込まれ、以下が自動設定されます：
-   - Homebrew初期化（Apple Silicon/Intel自動判定）
-   - `~/dotfiles/.bin` がPATHに追加される（`i-report.sh` などがどこからでも実行可能に）
+   環境設定が以下のファイルから読み込まれます：
+   - `.zprofile`: Homebrew初期化（Apple Silicon/Intel自動判定）
+   - `path.zsh`: PATH設定（`~/dotfiles/.bin`、`~/go/bin` など）
 
 4. **YabaiとSkhdのアクセシビリティ権限を設定**
    - システム設定 > プライバシーとセキュリティ > アクセシビリティ

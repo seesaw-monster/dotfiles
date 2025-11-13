@@ -23,7 +23,7 @@ fi
 TODAY=$(date '+%Y/%m/%d')
 
 # テンプレートを読み込み、日付を置換してクリップボードにコピー
-sed "s/YYYY\/MM\/DD/$TODAY/" "$TEMPLATE_FILE" | pbcopy
+sed "s#YYYY/MM/DD#$TODAY#" "$TEMPLATE_FILE" | pbcopy
 
 echo "✅ 作業報告を生成してクリップボードにコピーしました"
 echo "📅 日付: $TODAY"

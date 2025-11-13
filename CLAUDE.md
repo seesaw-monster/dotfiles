@@ -19,8 +19,9 @@ dotfiles/
 │   │   ├── .gitconfig.local.template  # 個人情報テンプレート
 │   │   └── ignore           # グローバルignoreファイル
 │   ├── zsh/                  # Zsh設定
-│   │   ├── .zprofile        # ログイン時設定（Homebrew、PATH）
+│   │   ├── .zprofile        # ログイン時設定（Homebrew初期化）
 │   │   ├── .zshrc           # メイン設定ファイル
+│   │   ├── path.zsh         # PATH設定専用ファイル
 │   │   ├── aliases/         # エイリアス設定（git.zsh, shell.zsh, tools.zsh）
 │   │   └── tools/           # 外部ツール設定（atcoder.zsh, completion.zsh, fzf.zsh, utils.zsh, zoxide.zsh）
 │   ├── nvim/                 # Neovim設定
@@ -74,9 +75,9 @@ vim ~/dotfiles/docs/template/i-report.md  # YOUR_NAMEを実際の名前に置き
 exec $SHELL
 ```
 
-**注意**: `.zprofile` はGit管理下にあり、以下が自動設定されます：
-- Homebrew初期化（Apple Silicon/Intel自動判定）
-- `~/dotfiles/.bin` へのPATH追加（`i-report.sh` などが実行可能に）
+**注意**: 環境設定は以下のファイルで管理されています：
+- `.zprofile`: Homebrew初期化（Apple Silicon/Intel自動判定）
+- `path.zsh`: PATH設定（`~/dotfiles/.bin`、`~/go/bin` など）
 
 ### 既存環境への適用
 ```bash
@@ -164,12 +165,13 @@ PR上のコメント・suggestionを精査して対応。変更があれば `git
 - Caskアプリケーションのフェイルセーフインストール（失敗時もスキップして継続）
 
 ### Zsh設定の分離アーキテクチャ
-- `.zprofile`: ログイン時設定（Homebrew初期化、PATH設定）
-- `.zshrc`: メインエントリーポイント（プラグイン、エイリアス）
+- `.zprofile`: ログイン時設定（Homebrew初期化）
+- `.zshrc`: メインエントリーポイント（プラグイン、エイリアス、各種設定の読み込み）
+- `path.zsh`: PATH設定専用（ログイン/非ログインシェル両対応）
 - `aliases/`: 機能別にエイリアスを分割（git、shell、tools）
 - `tools/`: 外部ツールごとの設定を分離（atcoder、completion、fzf、utils、zoxide）
 - 分離により、各機能の有効/無効が容易
-- `.zprofile` で `~/dotfiles/.bin` をPATHに追加することで、スクリプトが全環境で実行可能
+- `path.zsh` で `~/dotfiles/.bin` をPATHに追加することで、スクリプトが全環境で実行可能
 
 ### Git設定の階層化
 1. `.gitconfig`: 共有可能な一般設定
