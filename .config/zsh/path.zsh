@@ -6,3 +6,6 @@ export PATH="$HOME/dotfiles/.bin:$PATH"
 
 # Go
 export PATH="$HOME/go/bin:$PATH"
+
+# npm global packages
+export PATH="$HOME/.npm-global/bin:$PATH"
