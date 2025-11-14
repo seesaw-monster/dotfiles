@@ -16,15 +16,15 @@ config.font_size = 17.0
 config.use_ime = true
 
 -- システムの外観に応じたカラースキーマを選択
+-- https://wezfurlong.org/wezterm/colorschemes/index.html
 local function scheme_for_appearance(appearance)
   if appearance:find('Dark') then
     return 'Tokyo Night Storm'
   else
-    return 'Ashes (light) (terminal.sexy)'
+    return 'Atelier Cave Light (base16)'
   end
 end
 
--- https://wezfurlong.org/wezterm/colorschemes/index.html
 -- システムの外観を取得してカラースキーマを設定
 config.color_scheme = scheme_for_appearance(wezterm.gui.get_appearance())
 -- title bar
