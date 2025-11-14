@@ -1,2 +1,2 @@
--- <C-n> でファイルツリーを表示・非表示する
-vim.api.nvim_set_keymap('n', '<C-n>', ':Fern . -reveal=% -drawer -toggle -width=30<CR>', {noremap=true, silent=true})
+-- <C-n> でファイルツリーを表示・非表示する（右側）
+vim.api.nvim_set_keymap('n', '<C-n>', ':Fern . -reveal=% -drawer -right -toggle -width=30<CR>', {noremap=true, silent=true})
