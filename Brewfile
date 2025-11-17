@@ -1,0 +1,24 @@
+# Brewfile - Homebrew パッケージ管理ファイル
+# 使用方法: brew bundle --file=~/dotfiles/Brewfile
+
+# 基本的な開発ツール
+brew "git"
+brew "neovim"
+brew "mise"
+
+# シェル関連
+brew "zsh"
+brew "zplug"
+
+# シェル強化ツール
+brew "fzf"      # ファジーファインダー
+brew "zoxide"   # スマートcd代替
+brew "bat"      # cat代替（シンタックスハイライト付き）
+
+# ウィンドウマネージャー
+tap "koekeishiya/formulae"
+brew "koekeishiya/formulae/yabai"
+brew "koekeishiya/formulae/skhd"
+
+# ターミナル
+cask "wezterm"

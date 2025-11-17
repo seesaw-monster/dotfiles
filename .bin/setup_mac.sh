@@ -79,21 +79,6 @@ check_homebrew() {
     fi
 }
 
-# Caskアプリケーションを安全にインストール
-install_cask_if_needed() {
-    local cask_name=$1
-
-    if brew list --cask "$cask_name" &> /dev/null; then
-        echo_info "$cask_name: インストール済み"
-    else
-        echo_info "$cask_name をインストールしています..."
-        if brew install --cask "$cask_name"; then
-            echo_info "$cask_name のインストールが完了しました"
-        else
-            echo_warning "$cask_name のインストールに失敗しました（スキップします）"
-        fi
-    fi
-}
 
 # ==============================================
 # メインセットアップ処理
@@ -111,25 +96,16 @@ echo ""
 
 # Homebrewパッケージのインストール
 echo_step "2. 必須パッケージのインストール"
-echo_info "Homebrewパッケージをインストールしています..."
+echo_info "Brewfileからパッケージをインストールしています..."
 
-# 基本的な開発ツール
-brew install git
-brew install neovim
-brew install mise
-
-# シェル関連
-brew install zsh
-brew install zplug
-
-# ウィンドウマネージャー
-brew install koekeishiya/formulae/yabai
-brew install koekeishiya/formulae/skhd
-
-# ターミナル
-install_cask_if_needed wezterm
-
-echo_info "パッケージのインストールが完了しました"
+# Brewfileからインストール
+if [ -f "$DOTFILES_DIR/Brewfile" ]; then
+    brew bundle --file="$DOTFILES_DIR/Brewfile"
+    echo_info "パッケージのインストールが完了しました"
+else
+    echo_error "Brewfileが見つかりません: $DOTFILES_DIR/Brewfile"
+    exit 1
+fi
 echo ""
 
 # Dotfilesのセットアップ
@@ -226,6 +202,6 @@ echo ""
 echo "  4. シェルを再起動"
 echo "     exec \$SHELL"
 echo ""
-echo "  5. 必要に応じて追加のHomebrewパッケージをインストール"
-echo "     brew bundle # Brewfileがある場合"
+echo "  5. 必要に応じてBrewfileを更新"
+echo "     Brewfileにパッケージを追加して: brew bundle --file=~/dotfiles/Brewfile"
 echo ""

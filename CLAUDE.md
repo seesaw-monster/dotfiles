@@ -13,6 +13,7 @@ dotfiles/
 ├── .bin/
 │   ├── setup_mac.sh          # macOS完全セットアップスクリプト
 │   └── i-report.sh           # 業務用朝の作業報告自動生成
+├── Brewfile                  # Homebrewパッケージ管理ファイル
 ├── .config/
 │   ├── git/                  # Git設定
 │   │   ├── .gitconfig       # メイン設定（シンボリックリンク用）
@@ -154,22 +155,52 @@ vim ~/dotfiles/docs/template/i-report.md
 ```
 PR上のコメント・suggestionを精査して対応。変更があれば `git push` まで実行。
 
+## インストールされるパッケージ
+
+セットアップスクリプトは `Brewfile` から以下のパッケージを自動インストールします：
+
+### 基本的な開発ツール
+- **git**: バージョン管理システム
+- **neovim**: テキストエディタ
+- **mise**: タスク管理・環境管理ツール
+
+### シェル関連
+- **zsh**: シェル
+- **zplug**: Zshプラグインマネージャー
+
+### シェル強化ツール
+- **fzf**: ファジーファインダー（ファイル・コマンド履歴検索、プレビューウィンドウ付き）
+- **zoxide**: スマートcd代替（よく使うディレクトリへの高速移動）
+- **bat**: cat代替（シンタックスハイライト付きファイル表示、fzfのプレビューで使用）
+
+### ウィンドウマネージャー
+- **yabai**: タイリングウィンドウマネージャー
+- **skhd**: キーボードショートカットデーモン
+
+### ターミナル
+- **wezterm**: GPUアクセラレーション対応ターミナル
+
+パッケージの追加は `Brewfile` を編集してから `brew bundle --file=~/dotfiles/Brewfile` を実行。
+
 ## アーキテクチャ
 
 ### セットアップスクリプト（`.bin/setup_mac.sh`）
 - 冪等性を保証：複数回実行しても安全
 - バックアップ機能：既存設定を `$BACKUP_DIR` に自動保存
+- **Brewfile連携**: `brew bundle` でパッケージを一括インストール
 - Homebrewのインストールチェックと自動インストール
 - Apple Siliconの自動検出とPATH設定
 - エラーハンドリング：`set -e` で途中失敗時に停止
-- Caskアプリケーションのフェイルセーフインストール（失敗時もスキップして継続）
 
 ### Zsh設定の分離アーキテクチャ
 - `.zprofile`: ログイン時設定（Homebrew初期化）
 - `.zshrc`: メインエントリーポイント（プラグイン、エイリアス、各種設定の読み込み）
 - `path.zsh`: PATH設定専用（ログイン/非ログインシェル両対応）
 - `aliases/`: 機能別にエイリアスを分割（git、shell、tools）
-- `tools/`: 外部ツールごとの設定を分離（atcoder、completion、fzf、utils、zoxide）
+- `tools/`: 外部ツールごとの設定を分離
+  - `fzf.zsh`: fzf設定（プレビューウィンドウ、配色、カスタム関数 `fzi`, `fcd`）
+  - `zoxide.zsh`: zoxide設定
+  - `atcoder.zsh`, `completion.zsh`, `utils.zsh`: その他ツール設定
 - 分離により、各機能の有効/無効が容易
 - `path.zsh` で `~/dotfiles/.bin` をPATHに追加することで、スクリプトが全環境で実行可能
 
