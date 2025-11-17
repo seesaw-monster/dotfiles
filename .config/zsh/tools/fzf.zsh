@@ -3,6 +3,38 @@
 # fuzzy finder
 if command -v fzf >/dev/null 2>&1; then
   source <(fzf --zsh)
+
+  # fzfのデフォルトオプション設定
+  export FZF_DEFAULT_OPTS="
+    --height 40%
+		--layout=reverse
+    --border
+    --inline-info
+    --preview 'bat --style=numbers --color=always --line-range :500 {}'
+    --preview-window 'right:50%:wrap'
+    --bind 'ctrl-/:toggle-preview'
+    --color=fg:#d0d0d0,bg:#1c1c1c,hl:#5f87af
+    --color=fg+:#d0d0d0,bg+:#262626,hl+:#5fd7ff
+    --color=info:#afaf87,prompt:#d7005f,pointer:#af5fff
+    --color=marker:#87ff00,spinner:#af5fff,header:#87afaf
+  "
+
+  # bat がインストールされていない場合は cat にフォールバック
+  if ! command -v bat >/dev/null 2>&1; then
+    export FZF_DEFAULT_OPTS="
+      --height 40%
+      --layout=reverse
+      --border
+      --inline-info
+      --preview 'cat {}'
+      --preview-window 'right:50%:wrap'
+      --bind 'ctrl-/:toggle-preview'
+      --color=fg:#d0d0d0,bg:#1c1c1c,hl:#5f87af
+      --color=fg+:#d0d0d0,bg+:#262626,hl+:#5fd7ff
+      --color=info:#afaf87,prompt:#d7005f,pointer:#af5fff
+      --color=marker:#87ff00,spinner:#af5fff,header:#87afaf
+    "
+  fi
 fi
 
 # fzfでファイルを選択してnvimで開く
@@ -13,8 +45,8 @@ fzi() {
   fi
 }
 
-# fzfでディレクトリを選択してcdする
-fd() {
+# fzfでディレクトリを選択してcdする（fdコマンドとの競合を避けるためfcdに変更）
+fcd() {
   local selected_dir=$(find . -type d | fzf)
   if [ -n "$selected_dir" ]; then
     cd "$selected_dir"
