@@ -49,7 +49,9 @@ fzi() {
 
 # fzfでディレクトリを選択してcdする（fdコマンドとの競合を避けるためfcdに変更）
 fcd() {
-  local selected_dir=$(find . -type d | fzf)
+  local selected_dir=$(find . -type d | fzf \
+    --preview 'eza -Ta --color=always --icons {} 2>/dev/null || ls -la --color=always {}' \
+    --preview-window 'right:50%:wrap')
   if [ -n "$selected_dir" ]; then
     cd "$selected_dir"
   fi
