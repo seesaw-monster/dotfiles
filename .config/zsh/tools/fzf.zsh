@@ -37,9 +37,11 @@ if command -v fzf >/dev/null 2>&1; then
   fi
 fi
 
-# fzfでファイルを選択してnvimで開く
+# fzfでファイル/ディレクトリを選択してnvimで開く
 fzi() {
-  local selected_file=$(fzf)
+  local selected_file=$(fzf --walker=file,dir,follow,hidden \
+    --preview 'if [ -d {} ]; then eza -Ta --color=always --icons {} 2>/dev/null || ls -la --color=always {}; else bat --style=numbers --color=always --line-range :500 {}; fi' \
+    --preview-window 'right:50%:wrap')
   if [ -n "$selected_file" ]; then
     nvim "$selected_file"
   fi

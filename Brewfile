@@ -14,6 +14,7 @@ brew "zplug"
 brew "fzf"      # ファジーファインダー
 brew "zoxide"   # スマートcd代替
 brew "bat"      # cat代替（シンタックスハイライト付き）
+brew "eza"      # ls代替（カラフルでアイコン表示対応）
 
 # ウィンドウマネージャー
 tap "koekeishiya/formulae"
