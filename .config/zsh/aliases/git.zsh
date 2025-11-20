@@ -68,6 +68,11 @@ alias gffs='git flow feature start'
 alias gfff='git flow feature finish'
 alias gfo='git fetch origin'
 
+# Grep
+alias gg='git grep'
+alias ggn='git grep -n'
+alias ggh='git grep -n --break --heading'
+
 # Format patch
 alias gfp='git format-patch'
 
