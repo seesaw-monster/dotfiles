@@ -27,6 +27,10 @@ dotfiles/
 │   │   └── tools/           # 外部ツール設定（atcoder.zsh, completion.zsh, fzf.zsh, utils.zsh, zoxide.zsh）
 │   ├── nvim/                 # Neovim設定
 │   ├── wezterm/              # WezTermターミナル設定
+│   ├── kiro/                 # Kiro設定
+│   │   ├── argv.json         # Kiro起動オプション設定
+│   │   └── extensions/       # Kiro拡張機能設定
+│   │       └── extensions.json
 │   ├── yabai/                # Yabaiウィンドウマネージャー設定
 │   ├── skhd/                 # Skhdキーボードショートカット設定
 │   ├── mise/                 # mise タスク管理設定

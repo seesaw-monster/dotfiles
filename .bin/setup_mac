@@ -162,6 +162,18 @@ fi
 echo_info "Claude設定をインストール中..."
 create_symlink "$DOTFILES_DIR/.config/claude" "$HOME/.claude"
 
+# Kiro設定
+echo_info "Kiro設定をインストール中..."
+create_symlink "$DOTFILES_DIR/.config/kiro" "$HOME/.kiro"
+
+# argv.json の確認
+if [ ! -f "$HOME/.kiro/argv.json" ]; then
+    echo_warning "~/.kiro/argv.json が存在しません"
+    echo_info "テンプレートからコピーしています..."
+    cp "$DOTFILES_DIR/.config/kiro/argv.json.template" "$HOME/.kiro/argv.json"
+    echo_warning "crash reportは無効化されています"
+fi
+
 echo ""
 
 # サービスの起動

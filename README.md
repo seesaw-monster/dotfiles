@@ -27,6 +27,7 @@ dotfiles/
 │   ├── skhd/              # Skhd（キーボードショートカット）
 │   ├── nvim/              # Neovim
 │   ├── wezterm/           # WezTerm（ターミナル）
+│   ├── kiro/              # Kiro（エディタ）
 │   ├── mise/              # mise タスク管理設定
 │   └── claude/            # Claude Code設定
 ```
