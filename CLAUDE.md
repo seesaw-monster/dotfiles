@@ -11,8 +11,8 @@ macOS環境の設定ファイル（dotfiles）を一元管理するリポジト�
 ```
 dotfiles/
 ├── .bin/
-│   ├── setup_mac.sh          # macOS完全セットアップスクリプト
-│   └── i-report.sh           # 業務用朝の作業報告自動生成
+│   ├── setup_mac             # macOS完全セットアップスクリプト
+│   └── i-report              # 業務用朝の作業報告自動生成
 ├── Brewfile                  # Homebrewパッケージ管理ファイル
 ├── .config/
 │   ├── git/                  # Git設定
@@ -63,7 +63,7 @@ git clone git@github.com:seesaw-monster/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 
 # 完全セットアップを実行（Homebrew + パッケージ + Dotfiles）
-./.bin/setup_mac.sh
+./.bin/setup_mac
 
 # Git個人情報を設定
 vim ~/.config/git/.gitconfig.local
@@ -82,8 +82,8 @@ exec $SHELL
 
 ### 既存環境への適用
 ```bash
-# setup_mac.sh を実行すると、既存設定は自動的にバックアップされる
-./.bin/setup_mac.sh
+# setup_mac を実行すると、既存設定は自動的にバックアップされる
+./.bin/setup_mac
 ```
 
 ## MCP サーバー管理
@@ -113,13 +113,13 @@ chmod +x scripts/install-mcp-servers.sh
 
 ## ユーティリティスクリプト
 
-### i-report.sh - 業務用朝の作業報告自動生成
+### i-report - 業務用朝の作業報告自動生成
 ```bash
 # 実行
-~/dotfiles/.bin/i-report.sh
+~/dotfiles/.bin/i-report
 
 # または、PATHに追加している場合
-i-report.sh
+i-report
 ```
 
 **機能**:
@@ -184,7 +184,7 @@ PR上のコメント・suggestionを精査して対応。変更があれば `git
 
 ## アーキテクチャ
 
-### セットアップスクリプト（`.bin/setup_mac.sh`）
+### セットアップスクリプト（`.bin/setup_mac`）
 - 冪等性を保証：複数回実行しても安全
 - バックアップ機能：既存設定を `$BACKUP_DIR` に自動保存
 - **Brewfile連携**: `brew bundle` でパッケージを一括インストール

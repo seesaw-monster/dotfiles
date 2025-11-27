@@ -15,6 +15,7 @@
     ],
     "defaultMode": "plan"
   },
+  "model": "sonnet",
   "hooks": {
     "Notification": [
       {
@@ -43,6 +44,5 @@
     "type": "command",
     "command": "~/.claude/statusline.sh"
   },
-  "alwaysThinkingEnabled": false,
-  "model": "sonnet"
+  "alwaysThinkingEnabled": false
 }

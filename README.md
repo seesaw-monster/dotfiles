@@ -10,8 +10,8 @@ dotfiles/
 ├── README.md               # このファイル
 ├── Brewfile                # Homebrewパッケージ管理ファイル
 ├── .bin/                   # 実行可能スクリプト
-│   ├── setup_mac.sh       # macOS完全セットアップスクリプト
-│   └── i-report.sh        # 業務用作業報告自動生成
+│   ├── setup_mac          # macOS完全セットアップスクリプト
+│   └── i-report           # 業務用作業報告自動生成
 ├── .config/                # アプリケーション設定
 │   ├── git/               # Git設定
 │   │   ├── .gitconfig    # Git設定ファイル（個人情報なし）
@@ -43,7 +43,7 @@ git clone git@github.com:seesaw-monster/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 
 # macOS完全セットアップを実行
-./.bin/setup_mac.sh
+./.bin/setup_mac
 ```
 
 ### インストール後の設定
@@ -128,7 +128,7 @@ brew bundle --file=~/dotfiles/Brewfile
 
 ```bash
 # シェル再起動後、どこからでも実行可能
-i-report.sh
+i-report
 ```
 
 **機能**:
