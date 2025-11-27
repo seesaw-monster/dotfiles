@@ -2,4 +2,4 @@
 
 $ARGUMENTS
 
-作業完了後、コミットまでしましょう
+git add, commit の実行は不要です
