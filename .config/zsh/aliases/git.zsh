@@ -231,3 +231,52 @@ function git_develop_branch() {
   done
   echo develop
 }
+
+# Merge specified branch to current branch and cleanup
+function git_merge_and_cleanup() {
+  # 引数チェック
+  if [[ -z "$1" ]]; then
+    echo "エラー: マージするブランチ名を指定してください"
+    echo "使い方: gmc <branch-to-merge>"
+    return 1
+  fi
+
+  local branch_to_merge="$1"
+  local current_branch=$(git_current_branch)
+
+  # マージ元ブランチの存在確認
+  if ! command git show-ref --verify --quiet "refs/heads/$branch_to_merge"; then
+    echo "エラー: ブランチ '$branch_to_merge' が見つかりません"
+    return 1
+  fi
+
+  # 現在のブランチとマージ元ブランチが同じでないか確認
+  if [[ "$current_branch" == "$branch_to_merge" ]]; then
+    echo "エラー: 現在のブランチ '$current_branch' と同じブランチはマージできません"
+    return 1
+  fi
+
+  echo "📋 処理を開始します..."
+  echo "  マージ元: $branch_to_merge"
+  echo "  マージ先: $current_branch (現在のブランチ)"
+
+  # 1. 現在のブランチを最新化
+  echo "⬇️  $current_branch を最新化中..."
+  command git pull || return 1
+
+  # 2. 指定されたブランチをマージ
+  echo "🔀 $branch_to_merge をマージ中..."
+  command git merge "$branch_to_merge" || return 1
+
+  # 3. リモートにプッシュ
+  echo "⬆️  リモートにプッシュ中..."
+  command git push || return 1
+
+  # 4. マージしたブランチを削除
+  echo "🗑️  $branch_to_merge ブランチを削除中..."
+  command git branch -d "$branch_to_merge" || return 1
+
+  echo "✅ 完了しました！"
+}
+
+alias gmc='git_merge_and_cleanup'
