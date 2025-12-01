@@ -143,3 +143,95 @@ i-report
 cp ~/dotfiles/docs/template/i-report.md.template ~/dotfiles/docs/template/i-report.md
 vim ~/dotfiles/docs/template/i-report.md  # YOUR_NAMEを実際の名前に置き換え
 ```
+
+## 🤖 MCP (Model Context Protocol) サーバー
+
+Claude Codeで使用できるMCPサーバーの管理機能を提供します。
+
+### インストール済みMCPサーバー
+
+- **playwright**: ブラウザ自動化とテスト
+- **serena**: コードベースのセマンティック解析
+- **context7**: ライブラリの最新ドキュメント取得
+- **github**: GitHub リポジトリの操作（Issues、Pull Requests、ファイル取得など）
+
+### インストール方法
+
+#### mise を使用する場合（推奨）
+
+```bash
+# 全てのMCPサーバーを一括インストール
+mise run install-mcp-servers
+
+# 個別にインストール
+mise run install-playwright
+mise run install-serena
+mise run install-context7
+mise run install-github
+
+# インストール済みサーバーの確認
+mise run list-mcp-servers
+
+# 全サーバーの削除
+mise run remove-mcp-servers
+```
+
+#### スクリプトを直接実行する場合
+
+```bash
+# 実行権限を付与（初回のみ）
+chmod +x .config/claude/scripts/install-mcp-servers.sh
+
+# 一括インストール実行
+./.config/claude/scripts/install-mcp-servers.sh
+```
+
+### GitHub MCP サーバーの設定
+
+GitHub MCP サーバー（リモート）を使用するには、GitHub Personal Access Token (PAT) の設定が必要です。
+
+#### 1. トークンの作成
+
+1. [GitHub Settings > Developer settings > Personal access tokens > Tokens (classic)](https://github.com/settings/tokens)
+2. "Generate new token (classic)" をクリック
+3. 必要な権限（scopes）を選択：
+   - `repo`: プライベートリポジトリへのアクセス
+   - `read:org`: Organization情報の読み取り
+   - その他、使用する機能に応じて必要な権限を付与
+4. トークンを生成し、安全な場所にコピー
+
+#### 2. トークンの設定
+
+環境変数 `GITHUB_PERSONAL_ACCESS_TOKEN` にトークンを設定：
+
+```bash
+# テンプレートから .zshrc.local を作成
+cp ~/.config/zsh/.zshrc.local.template ~/.config/zsh/.zshrc.local
+
+# トークンを設定（ghp_your_token_here を実際のトークンに置換）
+vim ~/.config/zsh/.zshrc.local
+
+# 設定を反映
+source ~/.zshrc
+```
+
+#### 3. インストールと確認
+
+```bash
+# トークンが正しく設定されているか確認
+echo $GITHUB_PERSONAL_ACCESS_TOKEN
+
+# MCP サーバーのインストール
+mise run install-github
+
+# インストール確認
+claude mcp list
+```
+
+#### セキュリティのベストプラクティス
+
+- **最小権限の原則**: 必要最小限の権限のみを付与
+- **トークンのローテーション**: 定期的にトークンを再生成
+- **バージョン管理の除外**: トークンをGitにコミットしない（`.gitignore` に追加）
+- **環境変数の使用**: 直接コードに埋め込まない
+- **有効期限の設定**: トークン作成時に有効期限を設定することを推奨
