@@ -21,6 +21,9 @@ ssh/config
 # mise ローカル設定
 .config/mise/config.local.toml
 
+# Zsh ローカル設定（環境変数・トークン）
+.config/zsh/.zshrc.local
+
 # Kiro 個人設定（crash-reporter-id を含む）
 .config/kiro/argv.json
 

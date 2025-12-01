@@ -1,0 +1,25 @@
+# Zsh ローカル設定テンプレート
+# ============================================
+# このファイルは Git 管理されません
+# ============================================
+#
+# 初回セットアップ手順：
+# 1. このファイルをコピー
+#    cp ~/.config/zsh/.zshrc.local.template ~/.config/zsh/.zshrc.local
+#
+# 2. .zshrc.local を編集して実際の値を設定
+#    vim ~/.config/zsh/.zshrc.local
+#
+# 3. シェルを再起動または設定を反映
+#    source ~/.zshrc
+#
+# ============================================
+# 環境変数・トークン設定
+# ============================================
+
+# GitHub Personal Access Token (GitHub MCP Server用)
+# https://github.com/settings/tokens で取得
+export GITHUB_PERSONAL_ACCESS_TOKEN=ghp_your_token_here
+
+# その他の環境変数やシークレット情報をここに追加
+# export ANOTHER_TOKEN=your_token_here

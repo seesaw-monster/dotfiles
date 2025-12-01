@@ -6,8 +6,9 @@ description = "Install all MCP servers for Claude Code"
 run = [
     "echo 'Installing MCP servers...'",
     "mise run install-playwright",
-    "mise run install-serena", 
+    "mise run install-serena",
     "mise run install-context7",
+    "mise run install-github",
     "echo 'All MCP servers installed successfully!'"
 ]
 
@@ -19,9 +20,13 @@ run = "claude mcp add playwright -s user -- npx @playwright/mcp@latest"
 description = "Install Serena MCP server"
 run = "claude mcp add serena -s user -- uvx --from git+https://github.com/oraios/serena serena-mcp-server --context ide-assistant --project $(pwd)"
 
-[tasks."install-context7"]  
+[tasks."install-context7"]
 description = "Install Context7 MCP server"
 run = "claude mcp add context7 -s user -- npx -y @upstash/context7-mcp"
+
+[tasks."install-github"]
+description = "Install GitHub MCP server"
+run = "claude mcp add --transport http github -s user https://api.githubcopilot.com/mcp -H \"Authorization: Bearer $GITHUB_PERSONAL_ACCESS_TOKEN\""
 
 [tasks."list-mcp-servers"]
 description = "List installed MCP servers"
@@ -32,7 +37,8 @@ description = "Remove all MCP servers"
 run = [
     "echo 'Removing MCP servers...'",
     "claude mcp remove playwright -s user || true",
-    "claude mcp remove serena -s user || true", 
+    "claude mcp remove serena -s user || true",
     "claude mcp remove context7 -s user || true",
+    "claude mcp remove github -s user || true",
     "echo 'MCP servers removed!'"
 ]
