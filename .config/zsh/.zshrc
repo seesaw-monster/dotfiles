@@ -45,6 +45,7 @@ zplug load
 
 # 環境変数 ---------------------------------
 export HISTSIZE=10000
+export EDITOR=nvim
 
 # エイリアスの読み込み ---------------------------------
 source ~/.config/zsh/aliases/shell.zsh
