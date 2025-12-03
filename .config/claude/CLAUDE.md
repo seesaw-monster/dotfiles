@@ -19,6 +19,28 @@
 - コード中のコメントにIssue番号を含めないでください
 - Issue番号は git commit メッセージや PR の説明に記載してください
 
+## npm/npx の使用ポリシー
+
+### 原則
+- **npm**や**npx**を使用してパッケージをインストール・実行する場合は、**必ずユーザーに事前確認を取ること**
+- これは、サプライチェーン攻撃のリスクを軽減するための重要なセキュリティ対策です
+
+### 適用範囲
+- 直接的なインストール: `npm install`, `npm i -g`
+- npx経由の実行: `npx <package>`（内部的にダウンロード・実行される）
+- package.jsonへの依存関係追加
+- MCPサーバーなど、バックグラウンドで動作するツールのインストール
+
+### 確認時に提供すべき情報
+1. パッケージ名とバージョン
+2. 用途・目的
+3. 公式リポジトリやドキュメントのURL
+4. セキュリティ上の注意点（既知の脆弱性など）
+
+### 例外
+- 既にCLAUDE.mdやREADME.mdに明記されているパッケージ
+- ユーザーが明示的に指定したパッケージ
+
 # MCP (Model Context Protocol) サーバー
 現在設定されている MCP サーバーとその用途：
 
@@ -70,18 +92,27 @@ chmod +x scripts/install-mcp-servers.sh
 ```
 
 ### 手動インストール
+
+**重要**: サプライチェーン攻撃対策のため、npmパッケージは**必ずバージョンを固定**してインストールしてください。
+
 ```bash
-# Playwright MCP サーバー
-claude mcp add playwright -s user -- npx @playwright/mcp@latest
+# Playwright MCP サーバー（バージョン固定推奨）
+claude mcp add playwright -s user -- npx @playwright/mcp@0.0.35
 
 # Serena MCP サーバー
 claude mcp add serena -s user -- uvx --from git+https://github.com/oraios/serena serena-mcp-server --context ide-assistant --project $(pwd)
 
-# Context7 MCP サーバー
-claude mcp add context7 -s user -- npx -y @upstash/context7-mcp
+# Context7 MCP サーバー（バージョン固定推奨）
+claude mcp add context7 -s user -- npx -y @upstash/context7-mcp@1.0.16
 
 # GitHub MCP サーバー（リモート）
 claude mcp add --transport http github -s user https://api.githubcopilot.com/mcp -H "Authorization: Bearer $GITHUB_PERSONAL_ACCESS_TOKEN"
+```
+
+最新バージョンの確認：
+```bash
+npm view @playwright/mcp version
+npm view @upstash/context7-mcp version
 ```
 
 ## 管理コマンド
@@ -151,3 +182,80 @@ claude mcp list
 - **バージョン管理の除外**: トークンをGitにコミットしない（`.zshrc.local` は `.gitignore` で除外済み）
 - **環境変数の使用**: 直接コードに埋め込まない
 - **有効期限の設定**: トークン作成時に有効期限を設定することを推奨
+
+## サプライチェーン攻撃対策
+
+### 背景
+
+npmエコシステムでは、サプライチェーン攻撃（悪意のあるコードがパッケージに混入する攻撃）が深刻な脅威となっています。2024年の[Shai-Hulud 2.0攻撃](https://www.wiz.io/blog/shai-hulud-2-0-ongoing-supply-chain-attack)では、700以上のnpmパッケージが侵害され、25,000以上のリポジトリに影響を与えました。
+
+**主なリスク**:
+- 侵害されたパッケージの自動ダウンロード・実行
+- preinstall/postinstallスクリプトでの悪意あるコード実行
+- 認証情報（GitHub tokens、AWS/GCP/Azure credentials）の窃取
+- CI/CD環境への影響
+
+### 対策
+
+#### 1. バージョン固定（最重要）
+
+`@latest` タグや未指定のバージョンは使用せず、**必ず具体的なバージョンを指定**してください：
+
+```bash
+# ❌ 危険：最新版が自動ダウンロードされる
+npx @playwright/mcp@latest
+
+# ✅ 安全：バージョン固定
+npx @playwright/mcp@0.0.35
+```
+
+#### 2. バージョン更新時の確認
+
+新しいバージョンに更新する際は、以下を確認してください：
+
+```bash
+# 1. 最新バージョンを確認
+npm view @playwright/mcp version
+
+# 2. パッケージのリリースノートとセキュリティアラートを確認
+npm info @playwright/mcp
+
+# 3. 公式リポジトリやセキュリティ情報源で異常がないか確認
+# - GitHub Advisories
+# - npm Security Advisories
+```
+
+#### 3. 定期的な監査
+
+```bash
+# npmキャッシュのクリア（侵害されたパッケージを削除）
+npm cache clean --force
+
+# インストール済みパッケージの確認
+claude mcp list
+
+# 認証情報のローテーション（侵害が疑われる場合）
+# - GitHub Personal Access Token
+# - AWS/GCP/Azure credentials
+```
+
+#### 4. CI/CD環境での制限
+
+- ライフサイクルスクリプト（preinstall/postinstall）の実行を制限
+- ネットワークアクセスの制限
+- 最小権限の原則に基づく認証情報の管理
+
+### 現在の対策状況
+
+このリポジトリでは以下の対策を実施しています：
+
+- ✅ `install-mcp-servers.sh` でバージョン固定
+- ✅ 手動インストール手順でバージョン固定を推奨
+- ✅ バージョン確認コマンドの文書化
+- ✅ セキュリティベストプラクティスの文書化
+
+### 参考資料
+
+- [Wiz: Shai-Hulud 2.0 - Ongoing Supply Chain Attack](https://www.wiz.io/blog/shai-hulud-2-0-ongoing-supply-chain-attack)
+- [npm Security Best Practices](https://docs.npmjs.com/about-security-best-practices)
+- [GitHub Security Advisories](https://github.com/advisories)
