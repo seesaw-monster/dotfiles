@@ -93,9 +93,16 @@ return {
   -- filer ###########################
   {
     'lambdalisue/vim-fern',
-  },
-  {
-    'lambdalisue/vim-fern-hijack'
+    dependencies = {
+      'lambdalisue/vim-fern-hijack',
+      {
+        'TheLeoP/fern-renderer-web-devicons.nvim',
+        dependencies = { 'nvim-tree/nvim-web-devicons' }
+      }
+    },
+    config = function()
+      vim.g['fern#renderer'] = 'nvim-web-devicons'
+    end
   },
   -- DAP #############################
   {
