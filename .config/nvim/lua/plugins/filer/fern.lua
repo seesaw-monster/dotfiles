@@ -5,7 +5,8 @@ return {
     {
       'TheLeoP/fern-renderer-web-devicons.nvim',
       dependencies = { 'nvim-tree/nvim-web-devicons' }
-    }
+    },
+		'yuki-yano/fern-preview.vim'
   },
   config = function()
     -- renderer設定
@@ -32,6 +33,7 @@ return {
         vim.opt_local.number = false
         vim.opt_local.signcolumn = 'no'
         vim.opt_local.foldcolumn = "0"
+				vim.keymap.set('n', 'p', '<Plug>(fern-action-preview:auto:toggle)', { buffer = true })
       end
     })
   end,
