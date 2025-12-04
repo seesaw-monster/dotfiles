@@ -1,0 +1,9 @@
+{
+  "mcp.loadedBefore": true,
+  "chat.enableKnowledge": true,
+  "chat.enableTodoList": true,
+  "chat.enableTangentMode": true,
+  "chat.enableCheckpoint": true,
+  "chat.enableThinking": true,
+  "chat.enableDelegate": true
+}
