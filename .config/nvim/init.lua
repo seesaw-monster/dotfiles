@@ -1,6 +1,10 @@
--- basic configuration ##################################################################
-require("base")
--- plugin manager #######################################################################
+-- Neovim Configuration Entry Point
+-- 基本設定の読み込み
+require("config.base")
+require("config.autocmd")
+require("config.keymaps")
+
+-- lazy.nvim のセットアップ
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not (vim.uv or vim.loop).fs_stat(lazypath) then
   vim.fn.system({
@@ -8,26 +12,35 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
     "clone",
     "--filter=blob:none",
     "https://github.com/folke/lazy.nvim.git",
-    "--branch=stable", --latest stable release
+    "--branch=stable",
     lazypath,
   })
 end
 vim.opt.rtp:prepend(lazypath)
 
-plugins = require('plugins')
-
-require('lazy').setup(plugins)
-
--- plugin setting ########################################################################
-require("lsp")
-require("filer")
-require("copilot")
-require("debugger")
-
--- others ################################################################################
-require("autocmd")
-require("keymaps")
-require("colorscheme")
-
--- test ##################################################################################
--- require("test")
+-- プラグイン設定の自動読み込み
+require("lazy").setup({
+  { import = "plugins.colorscheme" },
+  { import = "plugins.ui" },
+  { import = "plugins.editor" },
+  { import = "plugins.filer" },
+  { import = "plugins.lsp" },
+  { import = "plugins.ai" },
+  { import = "plugins.debug" },
+  { import = "plugins.preview" },
+  { import = "plugins.utils" },
+}, {
+  defaults = { lazy = false },
+  performance = {
+    rtp = {
+      disabled_plugins = {
+        "gzip",
+        "netrwPlugin",
+        "tarPlugin",
+        "tohtml",
+        "tutor",
+        "zipPlugin",
+      },
+    },
+  },
+})

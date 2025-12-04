@@ -26,6 +26,19 @@ dotfiles/
 │   │   ├── aliases/         # エイリアス設定（git.zsh, shell.zsh, tools.zsh）
 │   │   └── tools/           # 外部ツール設定（atcoder.zsh, completion.zsh, fzf.zsh, utils.zsh, zoxide.zsh）
 │   ├── nvim/                 # Neovim設定
+│   │   ├── init.lua          # エントリーポイント
+│   │   ├── lua/
+│   │   │   ├── config/       # 基本設定（base, autocmd, keymaps）
+│   │   │   └── plugins/      # プラグイン設定（カテゴリー別）
+│   │   │       ├── colorscheme/  # カラースキーム（macOS自動切り替え）
+│   │   │       ├── ui/           # UI関連（lualine, devicons, indentLine）
+│   │   │       ├── editor/       # エディタ機能（treesitter, autopairs, commentary）
+│   │   │       ├── filer/        # ファイラー（vim-fern）
+│   │   │       ├── lsp/          # LSP（mason, lspconfig, cmp）
+│   │   │       ├── ai/           # AI（Copilot, CopilotChat）
+│   │   │       ├── debug/        # デバッガー（DAP）
+│   │   │       ├── preview/      # プレビュー（bufpreview）
+│   │   │       └── utils/        # ユーティリティ（plenary, maketable）
 │   ├── wezterm/              # WezTermターミナル設定
 │   ├── kiro/                 # Kiro設定
 │   │   ├── argv.json         # Kiro起動オプション設定
@@ -262,3 +275,127 @@ Git設定と同様のパターンで、汎用設定と個人設定を分離。
 - `README.md`
 - `CLAUDE.md`
 - `.architecture-decisions/*.md`: 新規実装や改修の記録
+
+## Neovim設定アーキテクチャ
+
+### ディレクトリ構造
+
+```
+.config/nvim/
+├── init.lua                  # エントリーポイント（lazy.nvim自動読み込み）
+├── lua/
+│   ├── config/               # 基本設定・汎用設定
+│   │   ├── base.lua         # Vimの基本設定（エンコーディング、ビジュアル、検索など）
+│   │   ├── autocmd.lua      # 自動コマンド
+│   │   └── keymaps.lua      # プラグインに依存しないキーマップ
+│   │
+│   └── plugins/              # プラグイン設定（lazy.nvim自動読み込み）
+│       ├── colorscheme/
+│       │   └── auto-switcher.lua  # macOSダークモード自動切り替え
+│       ├── ui/
+│       │   ├── indent-line.lua    # indentLine
+│       │   ├── devicons.lua       # nvim-web-devicons
+│       │   └── lualine.lua        # lualine.nvim
+│       ├── editor/
+│       │   ├── commentary.lua     # vim-commentary
+│       │   ├── autopairs.lua      # nvim-autopairs
+│       │   ├── accelerated-jk.lua # accelerated-jk.nvim
+│       │   └── treesitter.lua     # nvim-treesitter
+│       ├── filer/
+│       │   └── fern.lua           # vim-fern
+│       ├── lsp/
+│       │   ├── mason.lua          # Mason + mason-lspconfig
+│       │   ├── lspconfig.lua      # nvim-lspconfig
+│       │   ├── cmp.lua            # nvim-cmp
+│       │   └── luasnip.lua        # LuaSnip
+│       ├── ai/
+│       │   ├── copilot.lua        # copilot.vim
+│       │   └── copilot-chat.lua   # CopilotChat.nvim
+│       ├── debug/
+│       │   ├── dap.lua            # nvim-dap
+│       │   ├── dap-ui.lua         # nvim-dap-ui
+│       │   └── dap-python.lua     # nvim-dap-python
+│       ├── preview/
+│       │   ├── denops.lua         # denops.vim
+│       │   └── bufpreview.lua     # bufpreview.vim
+│       └── utils/
+│           ├── plenary.lua        # plenary.nvim
+│           └── maketable.lua      # vim-maketable
+```
+
+### 設計原則
+
+1. **1プラグイン = 1ファイル**: 各プラグインの設定は独立したファイルに分離
+2. **カテゴリー別ディレクトリ**: 機能別にディレクトリを分けて整理
+3. **lazy.nvim自動読み込み**: `init.lua` で各カテゴリーを `import` して自動読み込み
+4. **キーマップの集約**: プラグイン設定ファイル内にキーマップも含める
+
+### プラグイン設定ファイルの構造
+
+各プラグイン設定ファイルは以下の形式：
+
+```lua
+return {
+  "author/plugin-name",
+  dependencies = { ... },
+  lazy = true/false,
+  event/ft/keys = { ... },
+  config = function()
+    -- プラグイン設定
+    -- キーマップ
+  end,
+}
+```
+
+### プラグイン追加手順
+
+1. 該当カテゴリーのディレクトリに新規ファイル作成
+   - 例: `lua/plugins/editor/new-plugin.lua`
+2. 上記形式でプラグイン設定を記述
+3. Neovimを再起動すると自動的に読み込まれる
+
+### 設定変更時の注意
+
+- **基本設定の変更**: `lua/config/` 内のファイルを編集
+- **プラグイン設定の変更**: `lua/plugins/` 内の該当ファイルを編集
+- **新規カテゴリー追加**: `init.lua` に `{ import = "plugins.新カテゴリー" }` を追加
+
+### 主要キーマップ
+
+#### ファイラー（vim-fern）
+- `<C-n>`: ファイルツリー表示・非表示
+
+#### LSP
+- `gd`: 定義ジャンプ
+- `K`: ホバー情報表示
+- `gr`: 参照一覧
+- `<C-k>`: シグネチャヘルプ
+
+#### LSP補完（nvim-cmp）
+- `<C-p>`: 前項選択
+- `<C-n>`: 次項選択
+- `<C-l>`: 確定
+
+#### Copilot Chat
+- `<C-p>`: クイックチャット
+- `<C-q>`: Copilot Chat開く
+- `<leader>ce/cr/cf/co/cd/ct/cco/cs`: 各種プロンプト
+
+#### デバッガー（DAP）
+- `<F5>`: 実行/継続
+- `<F10>`: ステップオーバー
+- `<F11>`: ステップイン
+- `<F12>`: ステップアウト
+- `<leader>b`: ブレークポイント切り替え
+- `<leader>d`: DAP UI切り替え
+
+### キーマップ競合について
+
+現状、以下のキー競合があります（後から読み込まれた設定が優先）：
+
+| キー | 用途 | 定義場所 |
+|------|------|---------|
+| `<C-l>` | 検索ハイライト解除 → **LSP補完確定**（優先） | `config/base.lua` → `plugins/lsp/cmp.lua` |
+| `<C-p>` | **Copilot Chat**（優先） → LSP前項選択 | `plugins/ai/copilot-chat.lua` → `plugins/lsp/cmp.lua` |
+
+競合は意図的に許容しています。必要に応じて設定を変更してください。
