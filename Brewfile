@@ -23,3 +23,6 @@ brew "koekeishiya/formulae/skhd"
 
 # ターミナル
 cask "wezterm"
+
+# セキュリティツール
+brew "osv-scanner"
