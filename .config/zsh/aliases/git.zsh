@@ -280,3 +280,11 @@ function git_merge_and_cleanup() {
 }
 
 alias gmc='git_merge_and_cleanup'
+
+# gmc用のカスタム補完関数
+function _git_merge_and_cleanup_completion() {
+  local -a branches
+  branches=(${(f)"$(git branch --format='%(refname:short)')"})
+  _describe 'branch' branches
+}
+compdef _git_merge_and_cleanup_completion gmc
