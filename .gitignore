@@ -26,6 +26,7 @@ ssh/config
 
 # Kiro 個人設定（crash-reporter-id を含む）
 .config/kiro/argv.json
+.config/kiro/.cli_bash_history
 
 # 個人用テンプレート（個人情報を含む）
 docs/template/i-report.md

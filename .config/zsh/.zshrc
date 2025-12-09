@@ -43,6 +43,9 @@ fi
 
 zplug load
 
+# 補完システムの初期化 ---------------------------------
+autoload -U compinit && compinit
+
 # 環境変数 ---------------------------------
 export HISTSIZE=10000
 export EDITOR=nvim
@@ -53,7 +56,6 @@ source ~/.config/zsh/aliases/tools.zsh
 source ~/.config/zsh/aliases/git.zsh
 
 # 外部ツールの設定読み込み ---------------------------------
-source ~/.config/zsh/tools/completion.zsh
 source ~/.config/zsh/tools/atcoder.zsh
 source ~/.config/zsh/tools/utils.zsh
 source ~/.config/zsh/tools/fzf.zsh
@@ -71,3 +73,9 @@ eval "$(mise activate zsh)"
 if [ -f ~/.config/zsh/.zshrc.local ]; then
   source ~/.config/zsh/.zshrc.local
 fi
+
+# Completion ---------------------------------
+source ~/.config/zsh/tools/completion.zsh
+
+# Emacs Keybind---------------------------------
+bindkey -e

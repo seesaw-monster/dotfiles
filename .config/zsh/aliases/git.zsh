@@ -279,4 +279,7 @@ function git_merge_and_cleanup() {
   echo "✅ 完了しました！"
 }
 
-alias gmc='git_merge_and_cleanup'
+# For Completion
+function gmc() {
+  git_merge_and_cleanup "$@"
+}
