@@ -1,7 +1,5 @@
 # 補完設定
-
-# 補完システムの初期化
-autoload -U compinit && compinit
+# 注意: compinit は .zshrc で一度だけ呼ばれます
 
 # git aliasの補完設定
 compdef g=git
@@ -155,3 +153,32 @@ bindkey '^l' autosuggest-accept
 
 # 大文字小文字を区別しない補完
 zstyle ':completion:*' matcher 'm:{a-z}={A-Z}'
+
+# aliasの補完を無効化（関数の補完を優先）
+setopt no_complete_aliases
+
+# gmc用のカスタム補完関数（git_merge_and_cleanup）
+function _git_merge_and_cleanup_completion() {
+  local -a branches
+
+  # Gitリポジトリチェック
+  if ! git rev-parse --git-dir > /dev/null 2>&1; then
+    _message "not a git repository"
+    return 1
+  fi
+
+  # ローカルブランチ一覧を取得
+  branches=(${(f)"$(git for-each-ref --format='%(refname:short)' refs/heads/ 2>/dev/null)"})
+
+  # 現在のブランチを除外
+  local current_branch=$(git symbolic-ref --short HEAD 2>/dev/null)
+  branches=(${branches:#$current_branch})
+
+  # 補完候補を提供
+  _describe 'branch' branches
+}
+
+# aliasとして定義されているgmcに対して補完を設定
+compdef _git_merge_and_cleanup_completion gmc
+# 念のため元の関数名に対しても設定
+compdef _git_merge_and_cleanup_completion git_merge_and_cleanup
