@@ -43,6 +43,7 @@ config.mouse_bindings = {
   },
 }
 -- keybinds
+config.leader = { key = 'q', mods = 'CTRL', timeout_milliseconds = 1000 }
 config.keys = require("keybinds").keys
 config.key_tables = require("keybinds").key_tables
 
