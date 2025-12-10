@@ -300,7 +300,8 @@ Git設定と同様のパターンで、汎用設定と個人設定を分離。
 │       │   ├── commentary.lua     # vim-commentary
 │       │   ├── autopairs.lua      # nvim-autopairs
 │       │   ├── accelerated-jk.lua # accelerated-jk.nvim
-│       │   └── treesitter.lua     # nvim-treesitter
+│       │   ├── treesitter.lua     # nvim-treesitter
+│       │   └── ufo.lua            # nvim-ufo (code folding)
 │       ├── filer/
 │       │   └── fern.lua           # vim-fern
 │       ├── lsp/
@@ -388,6 +389,14 @@ return {
 - `<F12>`: ステップアウト
 - `<leader>b`: ブレークポイント切り替え
 - `<leader>d`: DAP UI切り替え
+
+#### コード折りたたみ（nvim-ufo）
+- `zR`: 全て展開
+- `zM`: 全て折りたたむ
+- `zp`: 折りたたみプレビュー表示
+- `za`: カーソル位置でトグル（Vim標準）
+- `zo`: カーソル位置で開く（Vim標準）
+- `zc`: カーソル位置で閉じる（Vim標準）
 
 ### キーマップ競合について
 
