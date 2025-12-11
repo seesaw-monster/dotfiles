@@ -172,6 +172,12 @@ vim ~/dotfiles/docs/template/i-report.md
 ```
 PR上のコメント・suggestionを精査して対応。変更があれば `git push` まで実行。
 
+### `/command-explain`
+```bash
+/command-explain <command>
+```
+指定されたコマンドについて日本語で解説。オプションの意味や実行結果の予想も含む。
+
 ## インストールされるパッケージ
 
 セットアップスクリプトは `Brewfile` から以下のパッケージを自動インストールします：

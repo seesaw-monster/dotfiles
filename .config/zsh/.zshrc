@@ -67,6 +67,7 @@ source ~/.config/zsh/tools/kiro.zsh
 
 # mise
 eval "$(mise activate zsh)"
+eval "$(mise completion zsh)"
 
 # ローカル設定の読み込み（個人情報・秘密情報用）---------------------------------
 # 環境変数やトークンなど、Git管理したくない設定を ~/.config/zsh/.zshrc.local に記載
