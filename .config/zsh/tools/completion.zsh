@@ -182,3 +182,12 @@ function _git_merge_and_cleanup_completion() {
 compdef _git_merge_and_cleanup_completion gmc
 # 念のため元の関数名に対しても設定
 compdef _git_merge_and_cleanup_completion git_merge_and_cleanup
+
+# mr用のカスタム補完関数（mise run）
+function _mr_completion() {
+  local -a tasks
+  # mise tasks から実行可能なタスク一覧を取得（名前:説明 形式）
+  tasks=(${(f)"$(mise tasks ls --no-header 2>/dev/null | awk '{print $1":"$2}')"})
+  _describe 'task' tasks
+}
+compdef _mr_completion mr

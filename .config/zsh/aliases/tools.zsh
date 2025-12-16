@@ -12,3 +12,5 @@ alias c='claude'
 alias translate='plamo-translate'
 # Lazydocker
 alias lzd='lazydocker'
+# mise run
+alias mr='mise run'
