@@ -38,6 +38,14 @@ docs/template/i-report.md
 # Claude Document Directory
 .architecture-decisions/
 
+# Claude Code stats cache
+.config/claude/stats-cache.json
+
+# Claude Code plugins（自動生成ファイル）
+.config/claude/plugins/installed_plugins.json
+.config/claude/plugins/known_marketplaces.json
+.config/claude/plugins/marketplaces/
+
 # ============================================
 # 環境変数・シークレット
 # ============================================

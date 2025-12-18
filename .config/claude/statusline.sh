@@ -5,6 +5,19 @@ DATETIME=`date ':%Y/%m%d %H:%M'`
 
 MODEL_DISPLAY=$(echo "$input" | jq -r '.model.display_name')
 CURRENT_DIR=$(echo "$input" | jq -r '.workspace.current_dir')
+
+# コンテキスト使用率を計算
+CONTEXT_SIZE=$(echo "$input" | jq -r '.context_window.context_window_size')
+USAGE=$(echo "$input" | jq '.context_window.current_usage')
+
+if [ "$USAGE" != "null" ] && [ "$CONTEXT_SIZE" != "null" ] && [ "$CONTEXT_SIZE" -gt 0 ] 2>/dev/null; then
+    CURRENT_TOKENS=$(echo "$USAGE" | jq '.input_tokens + .cache_creation_input_tokens + .cache_read_input_tokens')
+    PERCENT_USED=$((CURRENT_TOKENS * 100 / CONTEXT_SIZE))
+    CONTEXT_INFO="${PERCENT_USED}%"
+else
+    CONTEXT_INFO="0%"
+fi
+
 CCUSAGE=$(echo "$input" | npx ccusage@latest statusline)
 # ccusageの出力から料金とブロック情報を含む全体を抽出
 BLOCK_TIME=$(echo "$CCUSAGE" | grep -o '\$[0-9]\+\.[0-9]\+ block ([0-9]\+[hm] [0-9]\+[hm] left)' | head -1)
@@ -78,4 +91,4 @@ if git rev-parse --git-dir > /dev/null 2>&1; then
     fi
 fi
 
-echo -e "[$MODEL_DISPLAY] \033[38;5;39m${CURRENT_DIR##*/}\033[0m$GIT_BRANCH | $BLOCK_TIME | $DATETIME"
+echo -e "[$MODEL_DISPLAY | $CONTEXT_INFO] \033[38;5;39m${CURRENT_DIR##*/}\033[0m$GIT_BRANCH | $BLOCK_TIME | $DATETIME"
