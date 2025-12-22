@@ -186,6 +186,17 @@ skhd --start-service || echo_warning "Skhdの起動に失敗しました（初�
 
 echo ""
 
+# macOS システム設定の適用
+echo_step "5. macOSシステム設定"
+echo_info "macOSシステム設定を適用しています..."
+if [ -x "$DOTFILES_DIR/etc/mac/defaults.sh" ]; then
+    "$DOTFILES_DIR/etc/mac/defaults.sh"
+else
+    echo_warning "etc/mac/defaults.sh が見つからないか、実行権限がありません"
+fi
+
+echo ""
+
 # ==============================================
 # 完了メッセージ
 # ==============================================
@@ -214,6 +225,6 @@ echo ""
 echo "  4. シェルを再起動"
 echo "     exec \$SHELL"
 echo ""
-echo "  5. 必要に応じてBrewfileを更新"
+echo "  6. 必要に応じてBrewfileを更新"
 echo "     Brewfileにパッケージを追加して: brew bundle --file=~/dotfiles/Brewfile"
 echo ""

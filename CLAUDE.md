@@ -13,6 +13,9 @@ dotfiles/
 ├── .bin/
 │   ├── setup_mac             # macOS完全セットアップスクリプト
 │   └── i-report              # 業務用朝の作業報告自動生成
+├── etc/
+│   └── mac/                  # macOS システム設定
+│       └── defaults.sh       # defaults コマンド設定
 ├── Brewfile                  # Homebrewパッケージ管理ファイル
 ├── .config/
 │   ├── git/                  # Git設定
@@ -127,6 +130,23 @@ mise run remove-mcp-servers
 chmod +x scripts/install-mcp-servers.sh
 ./scripts/install-mcp-servers.sh
 ```
+
+## macOS システム設定
+
+OS 固有の設定は `etc/` ディレクトリで管理。
+
+### defaults.sh
+macOS の `defaults` コマンドを使用してシステム設定を適用。
+
+**実行**:
+- `setup_mac` 実行時に自動適用
+- 単独実行: `~/dotfiles/etc/mac/defaults.sh`
+
+**設定内容**:
+- Finder: 隠しファイル表示
+
+**カスタマイズ**:
+`apply_default` 関数で新しい設定を追加可能。
 
 ## ユーティリティスクリプト
 
