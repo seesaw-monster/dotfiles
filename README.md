@@ -150,25 +150,50 @@ Claude Codeで使用できるMCPサーバーの管理機能を提供します。
 
 ### インストール済みMCPサーバー
 
+コアサーバー（デフォルトでインストール）：
 - **serena**: コードベースのセマンティック解析
 - **context7**: ライブラリの最新ドキュメント取得
+
+オプションサーバー：
 - **github**: GitHub リポジトリの操作（Issues、Pull Requests、ファイル取得など）
+  - **注意**: コンテキスト使用量が増加するため、デフォルトではインストールされません
+  - 通常の GitHub 操作には `gh` CLI を使用してください（下記参照）
+
+### GitHub 操作について
+
+#### gh CLI の使用（推奨）
+通常の GitHub 操作には gh CLI を使用してください。コンテキスト圧縮を防ぎ、効率的に作業できます：
+
+- `/issue-handling <番号>` - Issue の確認と対応
+- `/make-pr <ブランチ>` - PR の作成
+- `/review-handling <番号>` - レビューコメントへの対応
+
+#### GitHub MCP の使用（オプション）
+以下の場合のみ GitHub MCP サーバーを使用してください：
+- 他のブランチの実装を参照したい場合
+- 複数リポジトリにまたがる操作が必要な場合
+- gh CLI では取得できない詳細な情報が必要な場合
 
 ### インストール方法
 
 #### mise を使用する場合（推奨）
 
 ```bash
-# 全てのMCPサーバーを一括インストール
+# コアMCPサーバーを一括インストール（GitHub は含まれません）
 mise run install-mcp-servers
 
 # 個別にインストール
 mise run install-serena
 mise run install-context7
+
+# GitHub MCPをインストール（オプション、コンテキスト使用量が増加します）
 mise run install-github
 
 # インストール済みサーバーの確認
 mise run list-mcp-servers
+
+# GitHub MCPを削除
+mise run remove-github-mcp
 
 # 全サーバーの削除
 mise run remove-mcp-servers

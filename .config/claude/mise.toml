@@ -2,13 +2,16 @@
 # Run: mise run install-mcp-servers
 
 [tasks."install-mcp-servers"]
-description = "Install all MCP servers for Claude Code"
+description = "Install core MCP servers for Claude Code (GitHub is optional)"
 run = [
-    "echo 'Installing MCP servers...'",
+    "echo 'Installing core MCP servers...'",
     "mise run install-serena",
     "mise run install-context7",
-    "mise run install-github",
-    "echo 'All MCP servers installed successfully!'"
+    "echo ''",
+    "echo 'Core MCP servers installed successfully!'",
+    "echo ''",
+    "echo 'GitHub MCP is optional (reduces context usage).'",
+    "echo 'To install when needed: mise run install-github'"
 ]
 
 [tasks."install-serena"]
@@ -20,8 +23,21 @@ description = "Install Context7 MCP server"
 run = "claude mcp add context7 -s user -- npx -y @upstash/context7-mcp"
 
 [tasks."install-github"]
-description = "Install GitHub MCP server"
-run = "claude mcp add --transport http github -s user https://api.githubcopilot.com/mcp -H \"Authorization: Bearer $GITHUB_PERSONAL_ACCESS_TOKEN\""
+description = "Install GitHub MCP server (optional - increases context usage)"
+run = [
+    "echo 'Installing GitHub MCP server...'",
+    "echo 'Note: This will increase context window usage when Claude Code starts.'",
+    "claude mcp add --transport http github -s user https://api.githubcopilot.com/mcp -H \"Authorization: Bearer $GITHUB_PERSONAL_ACCESS_TOKEN\"",
+    "echo 'GitHub MCP server installed. Restart Claude Code to activate.'"
+]
+
+[tasks."remove-github-mcp"]
+description = "Remove GitHub MCP server to reduce context usage"
+run = [
+    "echo 'Removing GitHub MCP server...'",
+    "claude mcp remove github -s user || true",
+    "echo 'GitHub MCP server removed. Restart Claude Code to apply changes.'"
+]
 
 [tasks."list-mcp-servers"]
 description = "List installed MCP servers"

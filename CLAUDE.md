@@ -110,15 +110,21 @@ exec $SHELL
 
 ### mise を使用したインストール（推奨）
 ```bash
-# 全MCPサーバーを一括インストール
+# コアMCPサーバーを一括インストール（GitHub は含まれません）
 mise run install-mcp-servers
 
 # 個別インストール
 mise run install-serena
 mise run install-context7
 
+# GitHub MCPをインストール（オプション、コンテキスト使用量が増加します）
+mise run install-github
+
 # インストール済みサーバー確認
 mise run list-mcp-servers
+
+# GitHub MCPを削除
+mise run remove-github-mcp
 
 # 全サーバー削除
 mise run remove-mcp-servers
@@ -128,6 +134,31 @@ mise run remove-mcp-servers
 ```bash
 chmod +x scripts/install-mcp-servers.sh
 ./scripts/install-mcp-servers.sh
+```
+
+## GitHub 操作について
+
+### gh CLI の使用（推奨）
+通常の GitHub 操作には gh CLI を使用してください。コンテキスト圧縮を防ぎ、効率的に作業できます：
+
+- `/issue-handling <番号>` - Issue の確認と対応（`gh issue view` を使用）
+- `/make-pr <ブランチ>` - PR の作成（`gh pr create` を使用）
+- `/review-handling <番号>` - レビューコメントへの対応（`gh pr view` を使用）
+
+### GitHub MCP の使用（オプション）
+以下の場合のみ GitHub MCP サーバーを使用してください：
+- 他のブランチの実装を参照したい場合
+- 複数リポジトリにまたがる操作が必要な場合
+- gh CLI では取得できない詳細な情報が必要な場合
+
+```bash
+# 有効化
+/enable-github-mcp
+# 指示に従って mise run install-github を実行し、Claude Code を再起動
+
+# 無効化
+/disable-github-mcp
+# 指示に従って mise run remove-github-mcp を実行し、Claude Code を再起動
 ```
 
 ## macOS システム設定
@@ -196,6 +227,12 @@ PR上のコメント・suggestionを精査して対応。変更があれば `git
 /command-explain <command>
 ```
 指定されたコマンドについて日本語で解説。オプションの意味や実行結果の予想も含む。
+
+### `/enable-github-mcp`
+```bash
+/enable-github-mcp
+```
+GitHub MCPサーバーの有効化手順を表示。他のブランチの実装参照など、gh CLIでは対応できない場合に使用。
 
 ## インストールされるパッケージ
 
