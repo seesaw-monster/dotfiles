@@ -48,10 +48,6 @@
 - ライブラリの最新ドキュメントを取得
 - プログラミング時の正確なAPIリファレンス確認
 
-## playwright
-- ブラウザ自動化とテスト
-- Web アプリケーションの動作確認
-
 ## serena
 - コードベースのセマンティック解析
 - 効率的なコード検索・編集・理解
@@ -70,7 +66,6 @@
 mise run install-mcp-servers
 
 # 個別にインストール
-mise run install-playwright
 mise run install-serena
 mise run install-context7
 mise run install-github
@@ -96,9 +91,6 @@ chmod +x scripts/install-mcp-servers.sh
 **重要**: サプライチェーン攻撃対策のため、npmパッケージは**必ずバージョンを固定**してインストールしてください。
 
 ```bash
-# Playwright MCP サーバー（バージョン固定推奨）
-claude mcp add playwright -s user -- npx @playwright/mcp@0.0.35
-
 # Serena MCP サーバー
 claude mcp add serena -s user -- uvx --from git+https://github.com/oraios/serena serena-mcp-server --context ide-assistant --project $(pwd)
 
@@ -111,7 +103,6 @@ claude mcp add --transport http github -s user https://api.githubcopilot.com/mcp
 
 最新バージョンの確認：
 ```bash
-npm view @playwright/mcp version
 npm view @upstash/context7-mcp version
 ```
 
@@ -203,10 +194,10 @@ npmエコシステムでは、サプライチェーン攻撃（悪意のある�
 
 ```bash
 # ❌ 危険：最新版が自動ダウンロードされる
-npx @playwright/mcp@latest
+npx @upstash/context7-mcp@latest
 
 # ✅ 安全：バージョン固定
-npx @playwright/mcp@0.0.35
+npx @upstash/context7-mcp@1.0.16
 ```
 
 #### 2. バージョン更新時の確認
@@ -215,10 +206,10 @@ npx @playwright/mcp@0.0.35
 
 ```bash
 # 1. 最新バージョンを確認
-npm view @playwright/mcp version
+npm view @upstash/context7-mcp version
 
 # 2. パッケージのリリースノートとセキュリティアラートを確認
-npm info @playwright/mcp
+npm info @upstash/context7-mcp
 
 # 3. 公式リポジトリやセキュリティ情報源で異常がないか確認
 # - GitHub Advisories

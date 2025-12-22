@@ -5,16 +5,11 @@
 description = "Install all MCP servers for Claude Code"
 run = [
     "echo 'Installing MCP servers...'",
-    "mise run install-playwright",
     "mise run install-serena",
     "mise run install-context7",
     "mise run install-github",
     "echo 'All MCP servers installed successfully!'"
 ]
-
-[tasks."install-playwright"]
-description = "Install Playwright MCP server"
-run = "claude mcp add playwright -s user -- npx @playwright/mcp@latest"
 
 [tasks."install-serena"]
 description = "Install Serena MCP server"
@@ -36,7 +31,6 @@ run = "claude mcp list"
 description = "Remove all MCP servers"
 run = [
     "echo 'Removing MCP servers...'",
-    "claude mcp remove playwright -s user || true",
     "claude mcp remove serena -s user || true",
     "claude mcp remove context7 -s user || true",
     "claude mcp remove github -s user || true",

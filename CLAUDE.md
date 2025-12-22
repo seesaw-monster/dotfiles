@@ -114,7 +114,6 @@ exec $SHELL
 mise run install-mcp-servers
 
 # 個別インストール
-mise run install-playwright
 mise run install-serena
 mise run install-context7
 

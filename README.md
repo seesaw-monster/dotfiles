@@ -150,7 +150,6 @@ Claude Codeで使用できるMCPサーバーの管理機能を提供します。
 
 ### インストール済みMCPサーバー
 
-- **playwright**: ブラウザ自動化とテスト
 - **serena**: コードベースのセマンティック解析
 - **context7**: ライブラリの最新ドキュメント取得
 - **github**: GitHub リポジトリの操作（Issues、Pull Requests、ファイル取得など）
@@ -164,7 +163,6 @@ Claude Codeで使用できるMCPサーバーの管理機能を提供します。
 mise run install-mcp-servers
 
 # 個別にインストール
-mise run install-playwright
 mise run install-serena
 mise run install-context7
 mise run install-github

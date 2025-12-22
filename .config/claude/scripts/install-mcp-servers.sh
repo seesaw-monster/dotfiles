@@ -51,9 +51,7 @@ main() {
     # 各MCPサーバーのインストール
     # セキュリティ: サプライチェーン攻撃対策のため、バージョンを固定しています
     # 新しいバージョンが利用可能になった場合は、以下のコマンドで確認してから更新してください：
-    # npm view @playwright/mcp version
     # npm view @upstash/context7-mcp version
-    install_mcp_server "Playwright" "claude mcp add playwright -s user -- npx @playwright/mcp@0.0.35"
     install_mcp_server "Serena" "claude mcp add serena -s user -- uvx --from git+https://github.com/oraios/serena serena-mcp-server --context ide-assistant --project \$(pwd)"
     install_mcp_server "Context7" "claude mcp add context7 -s user -- npx -y @upstash/context7-mcp@1.0.16"
     install_mcp_server "GitHub" "claude mcp add --transport http github -s user https://api.githubcopilot.com/mcp -H \"Authorization: Bearer \$GITHUB_PERSONAL_ACCESS_TOKEN\""
