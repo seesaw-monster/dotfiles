@@ -11,11 +11,15 @@ CONTEXT_SIZE=$(echo "$input" | jq -r '.context_window.context_window_size')
 USAGE=$(echo "$input" | jq '.context_window.current_usage')
 
 if [ "$USAGE" != "null" ] && [ "$CONTEXT_SIZE" != "null" ] && [ "$CONTEXT_SIZE" -gt 0 ] 2>/dev/null; then
+    # Autocompact buffer（約45Kトークン）を考慮した実質使用量を計算
+    AUTOCOMPACT_BUFFER=45000
     CURRENT_TOKENS=$(echo "$USAGE" | jq '.input_tokens + .cache_creation_input_tokens + .cache_read_input_tokens')
+    CURRENT_TOKENS=$((CURRENT_TOKENS + AUTOCOMPACT_BUFFER))
     PERCENT_USED=$((CURRENT_TOKENS * 100 / CONTEXT_SIZE))
     CONTEXT_INFO="${PERCENT_USED}%"
 else
-    CONTEXT_INFO="0%"
+    # 使用量が取得できない場合でも Autocompact buffer 分は表示
+    CONTEXT_INFO="22%"
 fi
 
 CCUSAGE=$(echo "$input" | npx ccusage@latest statusline)
