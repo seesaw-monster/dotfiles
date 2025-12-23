@@ -45,6 +45,10 @@ docs/template/i-report.md
 .config/claude/plugins/installed_plugins.json
 .config/claude/plugins/known_marketplaces.json
 .config/claude/plugins/marketplaces/
+.config/claude/plugins/cache/
+
+# Claude Code Chrome連携（環境固有の自動生成ファイル）
+.config/claude/chrome/
 
 # ============================================
 # 環境変数・シークレット

@@ -17,7 +17,10 @@
       "Bash(gh pr create:*)",
       "Bash(gh pr checks:*)"
     ],
-    "defaultMode": "plan"
+    "deny": [
+      "NotebbokEdit"
+    ],
+		"defaultMode": "plan"
   },
   "hooks": {
     "Notification": [
@@ -47,5 +50,8 @@
     "type": "command",
     "command": "~/.claude/statusline.sh"
   },
-  "outputStyle": "Explanatory"
+  "outputStyle": "Explanatory",
+  "enabledPlugins": {
+    "frontend-design@claude-plugins-official": true
+  }
 }
