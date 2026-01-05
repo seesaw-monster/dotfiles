@@ -24,9 +24,10 @@ ssh/config
 # Zsh ローカル設定（環境変数・トークン）
 .config/zsh/.zshrc.local
 
-# Kiro 個人設定（crash-reporter-id を含む）
+# Kiro 個人設定・キャッシュ
 .config/kiro/argv.json
 .config/kiro/.cli_bash_history
+.config/kiro/powers/registry.json
 
 # 個人用テンプレート（個人情報を含む）
 docs/template/i-report.md
@@ -41,9 +42,13 @@ docs/template/i-report.md
 # Claude Code stats cache
 .config/claude/stats-cache.json
 
+# Claude Code image cache
+.config/claude/image-cache
+
 # Claude Code plugins（自動生成ファイル）
 .config/claude/plugins/installed_plugins.json
 .config/claude/plugins/known_marketplaces.json
+.config/claude/plugins/install-counts-cache.json
 .config/claude/plugins/marketplaces/
 .config/claude/plugins/cache/
 
