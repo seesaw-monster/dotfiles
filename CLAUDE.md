@@ -38,7 +38,6 @@ dotfiles/
 │   │   │       ├── editor/       # エディタ機能（treesitter, autopairs, commentary）
 │   │   │       ├── filer/        # ファイラー（vim-fern）
 │   │   │       ├── lsp/          # LSP（mason, lspconfig, cmp）
-│   │   │       ├── ai/           # AI（Copilot, CopilotChat）
 │   │   │       ├── debug/        # デバッガー（DAP）
 │   │   │       ├── preview/      # プレビュー（bufpreview）
 │   │   │       └── utils/        # ユーティリティ（plenary, maketable）
@@ -371,9 +370,6 @@ Git設定と同様のパターンで、汎用設定と個人設定を分離。
 │       │   ├── lspconfig.lua      # nvim-lspconfig
 │       │   ├── cmp.lua            # nvim-cmp
 │       │   └── luasnip.lua        # LuaSnip
-│       ├── ai/
-│       │   ├── copilot.lua        # copilot.vim
-│       │   └── copilot-chat.lua   # CopilotChat.nvim
 │       ├── debug/
 │       │   ├── dap.lua            # nvim-dap
 │       │   ├── dap-ui.lua         # nvim-dap-ui
@@ -439,11 +435,6 @@ return {
 - `<C-n>`: 次項選択
 - `<C-l>`: 確定
 
-#### Copilot Chat
-- `<C-p>`: クイックチャット
-- `<C-q>`: Copilot Chat開く
-- `<leader>ce/cr/cf/co/cd/ct/cco/cs`: 各種プロンプト
-
 #### デバッガー（DAP）
 - `<F5>`: 実行/継続
 - `<F10>`: ステップオーバー
@@ -467,6 +458,5 @@ return {
 | キー | 用途 | 定義場所 |
 |------|------|---------|
 | `<C-l>` | 検索ハイライト解除 → **LSP補完確定**（優先） | `config/base.lua` → `plugins/lsp/cmp.lua` |
-| `<C-p>` | **Copilot Chat**（優先） → LSP前項選択 | `plugins/ai/copilot-chat.lua` → `plugins/lsp/cmp.lua` |
 
 競合は意図的に許容しています。必要に応じて設定を変更してください。
