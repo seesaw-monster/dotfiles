@@ -1,21 +1,21 @@
-新しくブランチを作成して、Issue #$ARGUMENTS に取り組んでください
+Create a new branch and work on Issue #$ARGUMENTS
 
-## Issue情報の取得方法
-gh CLI を使って Issue の情報を取得してください：
+## How to Get Issue Information
+Use gh CLI to get the issue information:
 ```bash
-# Issue の詳細を取得
+# Get issue details
 gh issue view $ARGUMENTS
 
-# コメントも含めて取得
+# Get with comments
 gh issue view $ARGUMENTS --comments
 ```
 
-## 画像のダウンロード
-GitHub 上に画像リンクがある場合は gh-asset を使って画像をダウンロードしてから計画を立ててください
-- ディレクトリ `.claude/local/assets` が存在するか確認
+## Downloading Images
+If there are image links on GitHub, download them using gh-asset before planning:
+- Check if directory `.claude/local/assets` exists
 - `gh-asset download <asset_id> .claude/local/assets`
-- 参考: https://github.com/YuitoSato/gh-asset
+- Reference: https://github.com/YuitoSato/gh-asset
 
-実装で曖昧な箇所があればユーザーに回答を要求してください
+If there are ambiguous points in the implementation, ask the user for clarification
 
-git add, commit 操作は不要です
+No need to execute git add, commit

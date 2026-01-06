@@ -1,5 +1,5 @@
-以下の指示に対して、新しいブランチで作業を行なってください
+Please work on a new branch based on the following instructions:
 
 $ARGUMENTS
 
-git add, commit の実行は不要です
+No need to execute git add, commit

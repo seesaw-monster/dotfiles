@@ -1,1 +1,1 @@
-コンフリクトの解消をしてください
+Please resolve the conflicts
