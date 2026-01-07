@@ -34,7 +34,7 @@ dotfiles/
 │   │   │   ├── config/       # 基本設定（base, autocmd, keymaps）
 │   │   │   └── plugins/      # プラグイン設定（カテゴリー別）
 │   │   │       ├── colorscheme/  # カラースキーム（macOS自動切り替え）
-│   │   │       ├── ui/           # UI関連（lualine, devicons, indentLine）
+│   │   │       ├── ui/           # UI関連（lualine, devicons, snacks）
 │   │   │       ├── editor/       # エディタ機能（treesitter, autopairs, commentary）
 │   │   │       ├── filer/        # ファイラー（vim-fern）
 │   │   │       ├── lsp/          # LSP（mason, lspconfig, cmp）
@@ -354,7 +354,7 @@ Git設定と同様のパターンで、汎用設定と個人設定を分離。
 │       ├── colorscheme/
 │       │   └── auto-switcher.lua  # macOSダークモード自動切り替え
 │       ├── ui/
-│       │   ├── indent-line.lua    # indentLine
+│       │   ├── snacks.lua         # snacks.nvim (indent guide)
 │       │   ├── devicons.lua       # nvim-web-devicons
 │       │   └── lualine.lua        # lualine.nvim
 │       ├── editor/
