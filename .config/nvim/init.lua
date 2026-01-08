@@ -28,6 +28,7 @@ require("lazy").setup({
   { import = "plugins.debug" },
   { import = "plugins.preview" },
   { import = "plugins.utils" },
+  { import = "plugins.ai" },
 }, {
   defaults = { lazy = false },
   performance = {
