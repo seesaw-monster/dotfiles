@@ -1,7 +1,7 @@
 #!/bin/bash
 # stdinからJSON入力を読み取る
 input=$(cat)
-DATETIME=$(date '+%Y/%m/%d %H:%M')
+DATETIME=$(date '+%d %H:%M')
 
 MODEL_DISPLAY=$(echo "$input" | jq -r '.model.display_name')
 CURRENT_DIR=$(echo "$input" | jq -r '.workspace.current_dir')
