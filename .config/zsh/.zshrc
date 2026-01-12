@@ -49,6 +49,7 @@ autoload -U compinit && compinit
 # 環境変数 ---------------------------------
 export HISTSIZE=10000
 export EDITOR=nvim
+export MANPAGER="nvim +Man!"
 
 # エイリアスの読み込み ---------------------------------
 source ~/.config/zsh/aliases/shell.zsh
