@@ -5,21 +5,36 @@
   },
   "permissions": {
     "allow": [
-      "Bash(ls:*)",
       "Bash(cat:*)",
       "Bash(find:*)",
       "Bash(grep:*)",
-      "Bash(gh issue view:*)",
       "Bash(gh issue list:*)",
+      "Bash(gh issue view:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr create:*)",
       "Bash(gh pr diff:*)",
       "Bash(gh pr list:*)",
       "Bash(gh pr view:*)",
-      "Bash(gh pr create:*)",
-      "Bash(gh pr checks:*)"
+			"Bash(git checkout:*)",
+      "Bash(ls:*)",
+      "mcp__serena__find_file",
+      "mcp__serena__list_dir",
+      "mcp__serena__search_for_pattern"
     ],
     "deny": [
       "NotebbokEdit"
     ],
+		"ask": [
+			"Bash(chmod:*)",
+			"Bash(curl:*)",
+			"Bash(git commit:*)",
+			"Bash(git merge:*)",
+			"Bash(git push:*)",
+			"Bash(git reset:*)",
+			"Bash(git rebase:*)",
+			"Bash(rm:*)",
+			"Bash(sudo:*)"
+		],
 		"defaultMode": "plan"
   },
   "hooks": {
