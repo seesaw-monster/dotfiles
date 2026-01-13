@@ -10,6 +10,34 @@ return {
       enabled = true,
       view = 'cmdline_popup',
     },
+    -- cmdline を画面中央に表示
+    views = {
+      cmdline_popup = {
+        position = {
+          row = '50%',
+          col = '50%',
+        },
+        size = {
+          width = 60,
+          height = 'auto',
+        },
+      },
+      popupmenu = {
+        relative = 'editor',
+        position = {
+          row = '55%',
+          col = '50%',
+        },
+        size = {
+          width = 60,
+          height = 10,
+        },
+        border = {
+          style = 'rounded',
+          padding = { 0, 1 },
+        },
+      },
+    },
     messages = {
       enabled = true,
       view = 'notify',
