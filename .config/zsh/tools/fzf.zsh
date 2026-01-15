@@ -43,6 +43,8 @@ fzi() {
     --preview 'if [ -d {} ]; then eza -Ta --color=always --icons {} 2>/dev/null || ls -la --color=always {}; else bat --style=numbers --color=always --line-range :500 {}; fi' \
     --preview-window 'right:50%:wrap')
   if [ -n "$selected_file" ]; then
+    # 履歴にコマンドを追加
+    print -s "nvim ${(q)selected_file}"
     nvim "$selected_file"
   fi
 }
@@ -53,6 +55,8 @@ fcd() {
     --preview 'eza -Ta --color=always --icons {} 2>/dev/null || ls -la --color=always {}' \
     --preview-window 'right:50%:wrap')
   if [ -n "$selected_dir" ]; then
+    # 履歴にコマンドを追加
+    print -s "cd ${(q)selected_dir}"
     cd "$selected_dir"
   fi
 }
