@@ -32,6 +32,11 @@ ssh/config
 # 個人用テンプレート（個人情報を含む）
 docs/template/i-report.md
 
+# ============================================
+# Claude Code
+# ============================================
+.claude
+
 # Claude デバッグファイル
 **/claude/debug/
 **/claude/plans/
@@ -39,11 +44,10 @@ docs/template/i-report.md
 # Claude Document Directory
 .architecture-decisions/
 
-# Claude Code stats cache
+# Claude Code cache
 .config/claude/stats-cache.json
-
-# Claude Code image cache
 .config/claude/image-cache
+.config/claude/paste-cache
 
 # Claude Code plugins（自動生成ファイル）
 .config/claude/plugins/installed_plugins.json
