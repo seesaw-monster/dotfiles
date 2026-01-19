@@ -34,8 +34,7 @@
       "Bash(git rebase:*)",
       "Bash(rm:*)",
       "Bash(sudo:*)"
-    ],
-    "defaultMode": "plan"
+    ]
   },
   "hooks": {
     "Notification": [
