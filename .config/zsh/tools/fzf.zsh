@@ -60,3 +60,21 @@ fcd() {
     cd "$selected_dir"
   fi
 }
+
+# fzfでghq管理リポジトリを選択してcdする
+fgh() {
+  if ! command -v ghq >/dev/null 2>&1; then
+    echo "Error: ghq is not installed. Run: brew install ghq" >&2
+    return 1
+  fi
+
+  local selected_repo=$(ghq list --full-path | fzf \
+    --delimiter='/' \
+    --with-nth=-2.. \
+    --preview 'bat --style=plain --color=always {}/README.md 2>/dev/null || cat {}/README.md 2>/dev/null || echo "No README.md found"' \
+    --preview-window 'right:50%:wrap')
+  if [ -n "$selected_repo" ]; then
+    print -s "cd ${(q)selected_repo}"
+    cd "$selected_repo"
+  fi
+}

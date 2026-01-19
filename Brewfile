@@ -12,6 +12,7 @@ brew "zplug"
 
 # シェル強化ツール
 brew "fzf"      # ファジーファインダー
+brew "ghq"      # Gitリポジトリ管理
 brew "zoxide"   # スマートcd代替
 brew "bat"      # cat代替（シンタックスハイライト付き）
 brew "eza"      # ls代替（カラフルでアイコン表示対応）
