@@ -10,5 +10,9 @@ run = "devcontainer up --workspace-folder . && devcontainer exec --workspace-fol
 description = "devcontainer の再ビルド、起動、コンテナ内に入る"
 run = "devcontainer up --workspace-folder . --remove-existing-container && devcontainer exec --workspace-folder . /bin/bash"
 
+[tasks.devcontainer-exec]
+description = "起動済みの devcontainer に入る"
+run = "devcontainer exec --workspace-folder . /bin/bash"
+
 [settings]
 idiomatic_version_file_enable_tools = ["python"]
