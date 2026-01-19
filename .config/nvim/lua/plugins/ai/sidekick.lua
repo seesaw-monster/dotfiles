@@ -19,13 +19,42 @@ return {
   },
   -- stylua: ignore
   keys = {
-    -- Claude Code 直接起動
     {
       "<leader>ac",
       function()
-        require("sidekick.cli").toggle({ name = "claude", focus = true })
+        local cli = require("sidekick.cli")
+        local filetype = vim.bo.filetype
+        local filepath = vim.fn.expand("%:.")
+
+        -- sidekick を開く
+        cli.toggle({ name = "claude", focus = true })
+
+        -- gitcommit ファイルタイプの場合: /akapen <commit内容> を事前入力
+        if filetype == "gitcommit" then
+          local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+          local commit_lines = {}
+          for _, line in ipairs(lines) do
+            if line:match("^#") then break end
+            if line ~= "" then
+              table.insert(commit_lines, line)
+            end
+          end
+          local commit_msg = table.concat(commit_lines, " ")
+
+          if commit_msg ~= "" then
+            vim.defer_fn(function()
+              cli.send({ msg = "/akapen " .. commit_msg, submit = false })
+            end, 100)
+          end
+
+        -- 通常のファイルの場合: @filepath を事前入力
+        elseif filepath ~= "" then
+          vim.defer_fn(function()
+            cli.send({ msg = "@" .. filepath, submit = false })
+          end, 100)
+        end
       end,
-      desc = "Sidekick Claude Toggle",
+      desc = "Sidekick Claude Toggle (with context)",
       mode = { "n", "v" },
     },
     -- CLI ツール選択
