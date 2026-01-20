@@ -13,6 +13,8 @@ dotfiles/
 │   ├── setup_mac          # macOS完全セットアップスクリプト
 │   └── i-report           # 業務用作業報告自動生成
 ├── .config/                # アプリケーション設定
+│   ├── ai-common/          # AIツール共通設定
+│   │   └── commands/       # 共通カスタムコマンド
 │   ├── git/               # Git設定
 │   │   ├── .gitconfig    # Git設定ファイル（個人情報なし）
 │   │   ├── .gitconfig.local.template  # 個人情報設定テンプレート
@@ -29,6 +31,7 @@ dotfiles/
 │   ├── wezterm/           # WezTerm（ターミナル）
 │   ├── kiro/              # Kiro（エディタ）
 │   ├── mise/              # mise タスク管理設定
+│   ├── opencode/          # OpenCode設定
 │   └── claude/            # Claude Code設定
 ```
 

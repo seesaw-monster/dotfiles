@@ -158,9 +158,15 @@ if [ ! -f "$HOME/.config/mise/config.local.toml" ]; then
     echo_warning "~/.config/mise/config.local.toml を編集して、個人固有のタスクを設定してください"
 fi
 
+# OpenCode設定
+echo_info "OpenCode設定をインストール中..."
+create_symlink "$DOTFILES_DIR/.config/opencode" "$HOME/.config/opencode"
+# commands は opencode ディレクトリ内のシンボリックリンク (../ai-common/commands) で解決される
+
 # Claude設定
 echo_info "Claude設定をインストール中..."
 create_symlink "$DOTFILES_DIR/.config/claude" "$HOME/.claude"
+# commands は claude ディレクトリ内のシンボリックリンク (../ai-common/commands) で解決される
 
 # Kiro設定
 echo_info "Kiro設定をインストール中..."
