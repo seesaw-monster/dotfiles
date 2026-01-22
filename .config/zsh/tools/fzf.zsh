@@ -62,7 +62,7 @@ fcd() {
 }
 
 # fzfでghq管理リポジトリを選択してcdする
-fgh() {
+fhq() {
   if ! command -v ghq >/dev/null 2>&1; then
     echo "Error: ghq is not installed. Run: brew install ghq" >&2
     return 1
