@@ -8,6 +8,12 @@ alias pip='pip3'
 alias py='python3'
 # Claude Code
 alias c='claude'
+# Codex CLI
+alias cx='codex'
+alias cxr='codex exec "ステージング前のコードをレビューして"'
+alias cxd='codex exec "developブランチとの差分でレビューして"'
+# OpenCode
+alias oc='opencode'
 # PLaMo
 alias translate='plamo-translate'
 # Lazydocker
