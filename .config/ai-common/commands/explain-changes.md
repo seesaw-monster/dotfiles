@@ -1,20 +1,24 @@
-Explain the changes applied to the following file in Japanese:
+---
+description: Explain the changes applied to the following file in Japanese
+argument-hint: [file-path]
+allowed-tools: [Read, Bash(git diff:*)]
+---
 
-$ARGUMENTS
+Summarize the changes in the specified file in Japanese:
 
-## Analysis Steps
-1. Check the file's current state and git diff
-2. Identify what changes have been made
-3. Explain the purpose and impact of each change
+**Target file:** ${1:-.config/claude/cache/changelog.md}
 
-## Output Format
-Your explanation should include:
-- Summary of what was changed (additions, modifications, deletions)
-- Purpose and intent behind each change
-- Technical details of the implementation
-- Potential impacts on other parts of the codebase (if any)
+**Git diff output:**
+`git diff HEAD -- ${1:-.config/claude/cache/changelog.md}`
 
-## Notes
-- Use `git diff` to compare staged and unstaged changes
-- Use `git diff HEAD` to see all uncommitted changes
-- If no changes are found, inform the user
+## Instructions
+
+Based on the diff output above, provide:
+
+1. **変更の概要** - What was changed at a high level
+2. **追加された機能** - New features added (bulleted list)
+3. **変更・修正点** - Modifications and fixes
+4. **削除された項目** - Removed items (if any)
+
+Format the output in clear, readable Japanese.
+If the diff is empty, check staged changes with `git diff --cached -- ${1:-.config/claude/cache/changelog.md}`.
