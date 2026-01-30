@@ -59,6 +59,9 @@ docs/template/i-report.md
 # Claude Code Chrome連携（環境固有の自動生成ファイル）
 .config/claude/chrome/
 
+# Claude Code タスク（バックグラウンドタスクの実行状態）
+.config/claude/tasks/
+
 # ============================================
 # 環境変数・シークレット
 # ============================================

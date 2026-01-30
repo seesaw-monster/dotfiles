@@ -2,39 +2,6 @@
 
 macOS環境の設定ファイル一元管理リポジトリ
 
-## 📁 構成
-
-```
-dotfiles/
-├── .gitignore              # 認証情報・個人情報の除外設定
-├── README.md               # このファイル
-├── Brewfile                # Homebrewパッケージ管理ファイル
-├── .bin/                   # 実行可能スクリプト
-│   ├── setup_mac          # macOS完全セットアップスクリプト
-│   └── i-report           # 業務用作業報告自動生成
-├── .config/                # アプリケーション設定
-│   ├── ai-common/          # AIツール共通設定
-│   │   └── commands/       # 共通カスタムコマンド
-│   ├── git/               # Git設定
-│   │   ├── .gitconfig    # Git設定ファイル（個人情報なし）
-│   │   ├── .gitconfig.local.template  # 個人情報設定テンプレート
-│   │   └── ignore        # グローバルignoreファイル
-│   ├── zsh/               # Zsh設定
-│   │   ├── .zprofile     # ログイン時設定（Homebrew初期化）
-│   │   ├── .zshrc        # メインZsh設定ファイル
-│   │   ├── path.zsh      # PATH設定専用ファイル
-│   │   ├── aliases/      # エイリアス設定（分類別）
-│   │   └── tools/        # 外部ツール設定
-│   ├── yabai/             # Yabai（ウィンドウマネージャー）
-│   ├── skhd/              # Skhd（キーボードショートカット）
-│   ├── nvim/              # Neovim
-│   ├── wezterm/           # WezTerm（ターミナル）
-│   ├── kiro/              # Kiro（エディタ）
-│   ├── mise/              # mise タスク管理設定
-│   ├── opencode/          # OpenCode設定
-│   └── claude/            # Claude Code設定
-```
-
 ## 🚀 セットアップ方法
 
 ### macOS完全セットアップ
