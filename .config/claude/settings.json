@@ -46,7 +46,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "osascript -e 'display notification \"Claude Code が許可を求めています\" with title \"Claude Code\" sound name \"Glass\"'"
+            "command": "~/.claude/hooks/notify.sh"
           }
         ]
       }
@@ -57,7 +57,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "osascript -e 'display notification \"作業が完了しました。\" with title \"Claude Code\" sound name \"Glass\"'"
+            "command": "~/.claude/hooks/notify.sh"
           }
         ]
       }
