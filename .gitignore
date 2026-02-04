@@ -62,6 +62,9 @@ docs/template/i-report.md
 # Claude Code タスク（バックグラウンドタスクの実行状態）
 .config/claude/tasks/
 
+# Claude Code テレメトリ（送信失敗時の一時保存）
+.config/claude/telemetry/
+
 # ============================================
 # 環境変数・シークレット
 # ============================================
