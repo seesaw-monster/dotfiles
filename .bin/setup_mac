@@ -146,6 +146,10 @@ create_symlink "$DOTFILES_DIR/.config/yabai" "$HOME/.config/yabai"
 echo_info "Skhd設定をインストール中..."
 create_symlink "$DOTFILES_DIR/.config/skhd" "$HOME/.config/skhd"
 
+# Yazi設定
+echo_info "Yazi設定をインストール中..."
+create_symlink "$DOTFILES_DIR/.config/yazi" "$HOME/.config/yazi"
+
 # Mise設定
 echo_info "Mise設定をインストール中..."
 create_symlink "$DOTFILES_DIR/.config/mise" "$HOME/.config/mise"

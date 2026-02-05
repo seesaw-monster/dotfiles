@@ -61,6 +61,7 @@ source ~/.config/zsh/tools/atcoder.zsh
 source ~/.config/zsh/tools/utils.zsh
 source ~/.config/zsh/tools/fzf.zsh
 source ~/.config/zsh/tools/zoxide.zsh
+source ~/.config/zsh/tools/yazi.zsh
 source ~/.config/zsh/tools/kiro.zsh
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
