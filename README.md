@@ -91,6 +91,12 @@ brew bundle --file=~/dotfiles/Brewfile
 インストールスクリプトは既存の設定ファイルを自動的にバックアップします：
 - バックアップ先: `~/.dotfiles_backup_YYYYMMDD_HHMMSS/`
 
+## 🤖 Codex 設定
+
+Codex の設定は `~/dotfiles/.config/codex` で管理します。  
+`./.bin/setup_mac` 実行時に `~/.codex` へシンボリックリンクされます。  
+個人情報や履歴・キャッシュは `.config/codex/.gitignore` で除外しています。
+
 ## 🛠️ ユーティリティスクリプト
 
 ### i-report.sh - 業務用作業報告自動生成

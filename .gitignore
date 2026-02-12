@@ -44,6 +44,36 @@ docs/template/i-report.md
 # Claude Document Directory
 .architecture-decisions/
 
+# ============================================
+# Codex CLI
+# ============================================
+# Codex 認証情報
+.config/codex/auth.json
+
+# Codex 個人設定（プロジェクトパス、trust_level等）
+.config/codex/config.toml
+.config/codex/config.local.toml
+
+# Codex キャッシュ・履歴・一時ファイル
+.config/codex/history.jsonl
+.config/codex/.codex-global-state.json
+.config/codex/internal_storage.json
+.config/codex/models_cache.json
+.config/codex/version.json
+.config/codex/log/
+.config/codex/sessions/
+.config/codex/shell_snapshots/
+.config/codex/sqlite/
+.config/codex/tmp/
+.config/codex/vendor_imports/
+.config/codex/.personality_migration
+
+# Codex スキルシステム（自動インストール・管理）
+.config/codex/skills/
+
+# ============================================
+# Claude Code
+# ============================================
 # Claude Code cache
 .config/claude/stats-cache.json
 .config/claude/image-cache

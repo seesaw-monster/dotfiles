@@ -172,6 +172,10 @@ echo_info "Claude設定をインストール中..."
 create_symlink "$DOTFILES_DIR/.config/claude" "$HOME/.claude"
 # commands は claude ディレクトリ内のシンボリックリンク (../ai-common/commands) で解決される
 
+# Codex設定
+echo_info "Codex設定をインストール中..."
+create_symlink "$DOTFILES_DIR/.config/codex" "$HOME/.codex"
+
 # Kiro設定
 echo_info "Kiro設定をインストール中..."
 create_symlink "$DOTFILES_DIR/.config/kiro" "$HOME/.kiro"
