@@ -37,14 +37,6 @@ config.adjust_window_size_when_changing_font_size = false
 config.force_reverse_video_cursor = true
 
 -- Deveice ########################################################################
--- mouse
-config.mouse_bindings = {
-  {
-    event = { Down = { streak = 1, button = 'Right' } },
-    mods = "NONE",
-    action = wezterm.action.PasteFrom 'Clipboard',
-  },
-}
 -- keybinds
 config.leader = { key = 'q', mods = 'CTRL', timeout_milliseconds = 1000 }
 config.keys = require("keybinds").keys
