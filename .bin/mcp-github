@@ -1,0 +1,4 @@
+#!/bin/sh
+# GitHub MCP server wrapper
+# Dynamically fetches the latest GitHub OAuth token via gh CLI
+exec env GITHUB_TOKEN="$(gh auth token)" npx -y @modelcontextprotocol/server-github

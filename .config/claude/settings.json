@@ -39,6 +39,7 @@
       "Bash(sudo:*)"
     ]
   },
+  "model": "opusplan",
   "hooks": {
     "Notification": [
       {
@@ -75,8 +76,12 @@
     "explanatory-output-style@claude-plugins-official": true,
     "code-review@claude-plugins-official": true
   },
-	"model": "opusplan",
   "outputStyle": "Explanatory",
   "language": "Japanese",
-  "plansDirectory": "./.config/claude/plans"
+  "plansDirectory": "./.config/claude/plans",
+  "mcpServers": {
+    "github": {
+      "command": "mcp-github"
+    }
+  }
 }
