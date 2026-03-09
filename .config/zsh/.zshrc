@@ -11,10 +11,8 @@ fi
 # プラグイン管理 ---------------------------------
 # zplug
 export ZPLUG_HOME=/opt/homebrew/opt/zplug
-source $ZPLUG_HOME/init.zsh
-
 if [ -f $ZPLUG_HOME/init.zsh ]; then
-	source $ZPLUG_HOME/init.zsh
+  source $ZPLUG_HOME/init.zsh
 fi
 
 # 自身を管理
@@ -43,13 +41,29 @@ fi
 
 zplug load
 
+# mise completion: fpath にキャッシュして compinit に検出させる
+_mise_fpath="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/site-functions"
+if [[ ! -f "$_mise_fpath/_mise" || "$commands[mise]" -nt "$_mise_fpath/_mise" ]]; then
+  mkdir -p "$_mise_fpath"
+  mise completion zsh >| "$_mise_fpath/_mise"
+fi
+fpath=("$_mise_fpath" $fpath)
+unset _mise_fpath
+
 # 補完システムの初期化 ---------------------------------
 autoload -U compinit && compinit
 
 # 環境変数 ---------------------------------
+export HISTFILE=~/.zsh_history
 export HISTSIZE=10000
+export SAVEHIST=10000
+setopt SHARE_HISTORY
+setopt HIST_IGNORE_DUPS
 export EDITOR=nvim
 export MANPAGER="nvim +Man!"
+
+# zsh-autosuggestions: 同期処理によるブロックを避けて非同期化
+export ZSH_AUTOSUGGEST_USE_ASYNC=true
 
 # エイリアスの読み込み ---------------------------------
 source ~/.config/zsh/aliases/shell.zsh
@@ -69,7 +83,6 @@ source ~/.config/zsh/tools/kiro.zsh
 
 # mise
 eval "$(mise activate zsh)"
-eval "$(mise completion zsh)"
 
 # ローカル設定の読み込み（個人情報・秘密情報用）---------------------------------
 # 環境変数やトークンなど、Git管理したくない設定を ~/.config/zsh/.zshrc.local に記載
