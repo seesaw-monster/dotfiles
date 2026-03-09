@@ -95,6 +95,12 @@ docs/template/i-report.md
 # Claude Code テレメトリ（送信失敗時の一時保存）
 .config/claude/telemetry/
 
+# Claude Code バックアップ（自動生成）
+.config/claude/backups/
+
+# Claude Code MCP 認証キャッシュ（環境固有）
+.config/claude/mcp-needs-auth-cache.json
+
 # ============================================
 # 環境変数・シークレット
 # ============================================
