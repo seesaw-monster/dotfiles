@@ -28,7 +28,6 @@ alias gco='git checkout'
 alias gcor='git checkout --recurse-submodules'
 alias gcb='git checkout -b'
 alias gcB='git checkout -B'
-alias gcd='git checkout $(git_develop_branch)'
 alias gcm='git checkout $(git_main_branch)'
 
 # Commit
@@ -48,7 +47,6 @@ alias gcf='git config --list'
 alias gcl='git clone --recurse-submodules'
 alias gclean='git clean --interactive -d'
 alias gcm='git checkout $(git_main_branch)'
-alias gcd='git checkout $(git_develop_branch)'
 alias gcor='git checkout --recurse-submodules'
 
 # Diff
