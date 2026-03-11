@@ -23,7 +23,7 @@ zplug "zsh-users/zsh-completions"
 # 過去のコマンドを自動的に補完
 zplug "zsh-users/zsh-autosuggestions"
 # コマンドの色付け
-zplug "zsh-users/zsh-syntax-highlighting"
+zplug "zdharma-continuum/fast-syntax-highlighting"
 # 使えていない alias を指摘
 zplug "MichaelAquilina/zsh-you-should-use"
 # bat
@@ -57,13 +57,15 @@ autoload -U compinit && compinit
 export HISTFILE=~/.zsh_history
 export HISTSIZE=10000
 export SAVEHIST=10000
-setopt SHARE_HISTORY
+setopt INC_APPEND_HISTORY
+unsetopt SHARE_HISTORY
 setopt HIST_IGNORE_DUPS
 export EDITOR=nvim
 export MANPAGER="nvim +Man!"
 
-# zsh-autosuggestions: 同期処理によるブロックを避けて非同期化
+# zsh-autosuggestions
 export ZSH_AUTOSUGGEST_USE_ASYNC=true
+export ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
 
 # エイリアスの読み込み ---------------------------------
 source ~/.config/zsh/aliases/shell.zsh

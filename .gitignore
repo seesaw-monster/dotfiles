@@ -44,6 +44,9 @@ docs/template/i-report.md
 # Claude Document Directory
 .architecture-decisions/
 
+# block list
+.config/claude/plugins/blocklist.json
+
 # ============================================
 # Codex CLI
 # ============================================

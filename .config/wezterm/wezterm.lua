@@ -11,7 +11,11 @@ if wezterm.target_triple == 'x86_64-pc-windows-msvc' then
   config.default_prog = { 'powershell.exe' }
 end
 -- Visual #########################################################################
-config.font = wezterm.font("DroidSansM Nerd Font")
+config.font = wezterm.font_with_fallback({
+  "DroidSansM Nerd Font",
+  "Hiragino Sans",
+  "Apple Color Emoji",
+})
 config.font_size = 17.0
 config.use_ime = true
 -- macOS Option key behavior
