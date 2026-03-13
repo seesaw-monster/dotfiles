@@ -39,7 +39,6 @@
       "Bash(sudo:*)"
     ]
   },
-  "model": "opusplan",
   "hooks": {
     "Notification": [
       {
