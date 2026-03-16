@@ -75,6 +75,7 @@
     "explanatory-output-style@claude-plugins-official": true,
     "code-review@claude-plugins-official": true
   },
+  "cleanupPeriodDays": 9999,
   "outputStyle": "Explanatory",
   "language": "Japanese",
   "plansDirectory": "./.config/claude/plans",
