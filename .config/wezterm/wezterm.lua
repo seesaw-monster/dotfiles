@@ -34,8 +34,9 @@ end
 
 -- システムの外観を取得してカラースキーマを設定
 config.color_scheme = scheme_for_appearance(wezterm.gui.get_appearance())
--- title bar
+-- title bar / tab bar
 config.window_decorations = "RESIZE"
+config.enable_tab_bar = false
 
 config.adjust_window_size_when_changing_font_size = false
 config.force_reverse_video_cursor = true

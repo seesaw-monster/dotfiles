@@ -70,6 +70,9 @@ docs/template/i-report.md
 .config/codex/tmp/
 .config/codex/vendor_imports/
 .config/codex/.personality_migration
+.config/codex/*.sqlite
+.config/codex/*.sqlite-shm
+.config/codex/*.sqlite-wal
 
 # Codex スキルシステム（自動インストール・管理）
 .config/codex/skills/
@@ -92,6 +95,9 @@ docs/template/i-report.md
 # Claude Code Chrome連携（環境固有の自動生成ファイル）
 .config/claude/chrome/
 
+# Claude Code セッション（会話履歴・一時データ）
+.config/claude/sessions/
+
 # Claude Code タスク（バックグラウンドタスクの実行状態）
 .config/claude/tasks/
 
@@ -112,6 +118,12 @@ docs/template/i-report.md
 .env.*.local
 secrets.yml
 credentials.json
+
+# ============================================
+# tmux
+# ============================================
+# tmux プラグイン（tpm で自動管理）
+.config/tmux/plugins/
 
 # ============================================
 # アプリケーションキャッシュ・一時ファイル

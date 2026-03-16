@@ -9,6 +9,7 @@ brew "mise"
 # シェル関連
 brew "zsh"
 brew "zplug"
+brew "tmux"
 
 # シェル強化ツール
 brew "fzf"      # ファジーファインダー

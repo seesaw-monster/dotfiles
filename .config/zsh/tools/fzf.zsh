@@ -3,6 +3,9 @@
 # fuzzy finder
 if command -v fzf >/dev/null 2>&1; then
   source <(fzf --zsh)
+  # Ctrl-t is reserved for tmux prefix; move fzf file picker to Alt-i
+  bindkey -r '^T'
+  bindkey '^[i' fzf-file-widget
 
   # fzfのデフォルトオプション設定
   export FZF_DEFAULT_OPTS="
