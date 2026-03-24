@@ -12,7 +12,7 @@ return {
       -- Define motion count for each key (REQUIRED for functionality)
       -- Number indicates how many times to press before hints appear
       perKeyMotionCount = {
-        w = 1,  -- Word forward
+        w = 2,  -- Word forward
       },
 
       -- Minimum word length for hints

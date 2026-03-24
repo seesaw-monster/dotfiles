@@ -5,10 +5,11 @@ return {
     'hrsh7th/cmp-buffer',
   },
   config = function()
-    -- cmp の設定
-    local capabilities = require("cmp_nvim_lsp").default_capabilities()
+    -- Apply cmp-nvim-lsp capabilities to all LSP servers globally
+    vim.lsp.config('*', {
+      capabilities = require("cmp_nvim_lsp").default_capabilities(),
+    })
 
-    -- lsp の設定後に追加
     vim.opt.completeopt = "menu,menuone"
 
     local cmp = require"cmp"

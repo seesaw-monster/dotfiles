@@ -5,7 +5,14 @@ return {
     -- 診断表示の設定: アイコンのみ表示、行末テキストは非表示
     vim.diagnostic.config({
       virtual_text = false,      -- 行末の診断テキストを非表示
-      signs = true,              -- サイン列にアイコン表示
+      signs = {
+        text = {
+          [vim.diagnostic.severity.ERROR] = " ",
+          [vim.diagnostic.severity.WARN]  = " ",
+          [vim.diagnostic.severity.HINT]  = " ",
+          [vim.diagnostic.severity.INFO]  = " ",
+        },
+      },
       underline = true,          -- エラー箇所に下線
       update_in_insert = false,  -- 挿入モード中は更新しない
       severity_sort = true,      -- 重要度でソート
@@ -14,14 +21,6 @@ return {
         source = true,           -- 診断ソースを表示
       },
     })
-
-    -- Diagnostic signs (icons)
-    -- 診断アイコンの設定
-    local signs = { Error = " ", Warn = " ", Hint = " ", Info = " " }
-    for type, icon in pairs(signs) do
-      local hl = "DiagnosticSign" .. type
-      vim.fn.sign_define(hl, { text = icon, texthl = hl, numhl = hl })
-    end
 
     -- Key mappings
     vim.api.nvim_create_autocmd("LspAttach", {
@@ -45,8 +44,8 @@ return {
         set("n", "<space>ca", vim.lsp.buf.code_action, opts)
         set("n", "gr", vim.lsp.buf.references, opts)
         set("n", "<space>e", vim.diagnostic.open_float, opts)
-        set("n", "[d", vim.diagnostic.goto_prev, opts)
-        set("n", "]d", vim.diagnostic.goto_next, opts)
+        set("n", "]d", function() vim.diagnostic.jump({ count = -1 }) end, opts)
+        set("n", "[d", function() vim.diagnostic.jump({ count = 1 }) end, opts)
         set("n", "<space>q", vim.diagnostic.setloclist, opts)
 
         -- Formatting (updated from deprecated API)
