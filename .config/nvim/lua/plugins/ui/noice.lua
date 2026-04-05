@@ -44,6 +44,15 @@ return {
       view_error = 'notify',
       view_warn = 'notify',
     },
+    routes = {
+      {
+        filter = {
+          event = 'msg_show',
+          kind = 'search_count',
+        },
+        opts = { skip = true },
+      },
+    },
     lsp = {
       override = {
         ['vim.lsp.util.convert_input_to_markdown_lines'] = true,

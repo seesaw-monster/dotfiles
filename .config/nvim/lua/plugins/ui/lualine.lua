@@ -15,7 +15,13 @@ return {
         lualine_c = { 'filename' },
         lualine_x = {},
         lualine_y = {},
-        lualine_z = {},
+        lualine_z = {
+          {
+            'searchcount',
+            maxcount = 999,
+            timeout = 500,
+          },
+        },
       },
       -- winbar は無効
       winbar = {},
