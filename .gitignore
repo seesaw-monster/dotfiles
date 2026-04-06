@@ -68,6 +68,8 @@ docs/template/i-report.md
 .config/codex/shell_snapshots/
 .config/codex/sqlite/
 .config/codex/tmp/
+.config/codex/.tmp/
+.config/codex/cache/
 .config/codex/vendor_imports/
 .config/codex/.personality_migration
 .config/codex/*.sqlite

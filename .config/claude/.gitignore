@@ -7,3 +7,5 @@ todos/
 .serena/memories/
 file-history/
 history.jsonl
+security_warnings_state_*.json
+session-env/
