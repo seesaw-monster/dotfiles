@@ -19,9 +19,6 @@ gh pr create --base $ARGUMENTS --title "PR title" --body "$(cat <<'EOF'
 | Before | After |
 |--------|-------|
 | (screenshot or GIF) | (screenshot or GIF) |
-
-## Test Plan
-- [ ] Describe how you tested these changes
 EOF
 )"
 
@@ -41,9 +38,6 @@ gh pr create --base $ARGUMENTS --draft --title "PR title" --body "$(cat <<'EOF'
 | Before | After |
 |--------|-------|
 | (screenshot or GIF) | (screenshot or GIF) |
-
-## Test Plan
-- [ ] Describe how you tested these changes
 EOF
 )"
 ```
@@ -52,4 +46,4 @@ EOF
 - Review changes before creating PR
 - Make sure commits are pushed
 - Fill in Before/After sections with concrete descriptions of behavior changes
-- The image table is for attaching screenshots or GIFs; omit it for non-visual changes (e.g. refactoring, config updates)
+- Always include the Before/After image table for visual changes. Leave the cells empty for the user to fill in later. Only omit the table for non-visual changes (e.g. refactoring, config updates)
