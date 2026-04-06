@@ -166,6 +166,10 @@ if [ ! -f "$HOME/.config/mise/config.local.toml" ]; then
     echo_warning "~/.config/mise/config.local.toml を編集して、個人固有のタスクを設定してください"
 fi
 
+# npm設定
+echo_info "npm設定をインストール中..."
+create_symlink "$DOTFILES_DIR/.config/npm/.npmrc" "$HOME/.npmrc"
+
 # OpenCode設定
 echo_info "OpenCode設定をインストール中..."
 create_symlink "$DOTFILES_DIR/.config/opencode" "$HOME/.config/opencode"
