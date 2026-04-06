@@ -83,9 +83,6 @@ return {
     { key = 'l',    mods = 'ALT',        action = act.ShowLauncher },
     { key = 'U',    mods = 'SHIFT|CTRL', action = act.CharSelect{ copy_on_select = true, copy_to = 'ClipboardAndPrimarySelection' } },
     { key = 'u',    mods = 'SHIFT|CTRL', action = act.CharSelect{ copy_on_select = true, copy_to = 'ClipboardAndPrimarySelection' } },
-    { key = 'Z',    mods = 'CTRL',       action = act.TogglePaneZoomState },
-    { key = 'Z',    mods = 'SHIFT|CTRL', action = act.TogglePaneZoomState },
-    { key = 'z',    mods = 'SHIFT|CTRL', action = act.TogglePaneZoomState },
     { key = 'phys:Space', mods = 'SHIFT|CTRL', action = act.QuickSelect },
 
     -- ----------------------------------------------
@@ -95,25 +92,6 @@ return {
     { key = '_',     mods = 'SHIFT|CTRL', action = act.SendString("\x1f") },           -- Ctrl+_ → Undo
     { key = 'Enter', mods = 'SHIFT',      action = act.SendString("\x1b\r") },         -- Shift+Enter → ESC+Enter
 
-    -- ----------------------------------------------
-    -- Leader key bindings (Ctrl-q)
-    -- ----------------------------------------------
-    -- Pane navigation
-    { key = 'h', mods = 'LEADER', action = act.ActivatePaneDirection 'Left' },
-    { key = 'j', mods = 'LEADER', action = act.ActivatePaneDirection 'Down' },
-    { key = 'k', mods = 'LEADER', action = act.ActivatePaneDirection 'Up' },
-    { key = 'l', mods = 'LEADER', action = act.ActivatePaneDirection 'Right' },
-    -- Pane splitting
-    { key = 'v', mods = 'LEADER', action = act.SplitVertical{ domain = 'CurrentPaneDomain' } },
-    { key = 's', mods = 'LEADER', action = act.SplitHorizontal{ domain = 'CurrentPaneDomain' } },
-    -- Pane resizing
-    { key = 'H', mods = 'LEADER|SHIFT', action = act.AdjustPaneSize{ 'Left', 5 } },
-    { key = 'J', mods = 'LEADER|SHIFT', action = act.AdjustPaneSize{ 'Down', 5 } },
-    { key = 'K', mods = 'LEADER|SHIFT', action = act.AdjustPaneSize{ 'Up', 5 } },
-    { key = 'L', mods = 'LEADER|SHIFT', action = act.AdjustPaneSize{ 'Right', 5 } },
-    -- Pane management
-    { key = 'x', mods = 'LEADER', action = act.CloseCurrentPane{ confirm = true } },
-    { key = 'z', mods = 'LEADER', action = act.TogglePaneZoomState },
   },
 
   key_tables = {
