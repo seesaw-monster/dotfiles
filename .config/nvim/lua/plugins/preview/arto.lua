@@ -2,8 +2,8 @@
 -- https://github.com/arto-app/arto.vim
 return {
   "arto-app/arto.vim",
-  ft = "markdown",
+  cmd = { "Arto", "ArtoVersion" },
   keys = {
-    { "<leader>ao", "<cmd>Arto<CR>", desc = "Open in Arto", ft = "markdown" },
+    { "<leader>ao", "<cmd>Arto<CR>", desc = "Open in Arto" },
   },
 }
