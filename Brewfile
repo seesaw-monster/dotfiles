@@ -27,5 +27,9 @@ brew "koekeishiya/formulae/skhd"
 # ターミナル
 cask "wezterm"
 
+# IME切替ツール（tmux prefix時の自動英数切替用）
+tap "laishulu/homebrew"
+brew "laishulu/homebrew/macism"
+
 # セキュリティツール
 brew "osv-scanner"

@@ -47,6 +47,10 @@ docs/template/i-report.md
 # block list
 .config/claude/plugins/blocklist.json
 
+# changelog
+.config/claude/cache/changelog.md
+
+
 # ============================================
 # Codex CLI
 # ============================================
