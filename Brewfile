@@ -31,5 +31,8 @@ cask "wezterm"
 tap "laishulu/homebrew"
 brew "laishulu/homebrew/macism"
 
+# 天気
+brew "wthrr"
+
 # セキュリティツール
 brew "osv-scanner"
