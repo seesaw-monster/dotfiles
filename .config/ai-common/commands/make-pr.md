@@ -3,8 +3,8 @@ Create a PR targeting the branch $ARGUMENTS
 ## How to Create PR
 Use gh CLI to create a PR with a heredoc body:
 ```bash
-# Create PR (specify title and body)
-gh pr create --base $ARGUMENTS --title "PR title" --body "$(cat <<'EOF'
+# Create as draft PR (default)
+gh pr create --base $ARGUMENTS --draft --title "PR title" --body "$(cat <<'EOF'
 ## Summary
 - Describe the changes
 
@@ -22,8 +22,8 @@ gh pr create --base $ARGUMENTS --title "PR title" --body "$(cat <<'EOF'
 EOF
 )"
 
-# Create as draft PR
-gh pr create --base $ARGUMENTS --draft --title "PR title" --body "$(cat <<'EOF'
+# Create as ready PR (only when user explicitly requests non-draft)
+gh pr create --base $ARGUMENTS --title "PR title" --body "$(cat <<'EOF'
 ## Summary
 - Describe the changes
 
@@ -43,6 +43,7 @@ EOF
 ```
 
 ## Notes
+- Always create PRs as draft by default
 - Review changes before creating PR
 - Make sure commits are pushed
 - Fill in Before/After sections with concrete descriptions of behavior changes
