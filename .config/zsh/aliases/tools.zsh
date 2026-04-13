@@ -21,4 +21,4 @@ alias lzd='lazydocker'
 # mise run
 alias mr='mise run'
 # wthrr
-alias weather='wthrr'
+alias weather='wthrr -f d,t'
