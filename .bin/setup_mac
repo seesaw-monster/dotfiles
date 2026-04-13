@@ -150,6 +150,12 @@ create_symlink "$DOTFILES_DIR/.config/skhd" "$HOME/.config/skhd"
 echo_info "Tmux設定をインストール中..."
 create_symlink "$DOTFILES_DIR/.config/tmux" "$HOME/.config/tmux"
 
+# TPM (tmux plugin manager)
+if [ ! -d "$HOME/.config/tmux/plugins/tpm" ]; then
+    echo_info "TPM をインストール中..."
+    git clone https://github.com/tmux-plugins/tpm "$HOME/.config/tmux/plugins/tpm"
+fi
+
 # Yazi設定
 echo_info "Yazi設定をインストール中..."
 create_symlink "$DOTFILES_DIR/.config/yazi" "$HOME/.config/yazi"
