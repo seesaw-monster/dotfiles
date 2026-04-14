@@ -1,5 +1,14 @@
 # 汎用的なユーティリティコマンド
 
+# tmux: record last command for Ctrl-t y (copy last command + output)
+if [[ -n "$TMUX" ]]; then
+  _tmux_track_preexec() {
+    local cmd_file="${TMPDIR:-/tmp}/.tmux_last_cmd_${TMUX_PANE//\%/}"
+    print -r -- "$1" > "$cmd_file"
+  }
+  add-zsh-hook preexec _tmux_track_preexec
+fi
+
 # mkdir と cd を同時に実行するコマンド mkcd の定義
 function mkcd () { mkdir -p "$@" && eval cd "\"\$$#\""; }
 
