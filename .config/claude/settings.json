@@ -246,5 +246,6 @@
     "github": {
       "command": "mcp-github"
     }
-  }
+  },
+  "effortLevel": "high"
 }
