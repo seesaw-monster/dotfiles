@@ -1,3 +1,15 @@
+-- Switch to English input on startup and when leaving insert mode
+local function switch_to_english()
+  if vim.fn.executable('macism') == 1 then
+    vim.fn.system('macism com.apple.keylayout.ABC')
+  end
+end
+
+vim.api.nvim_create_autocmd({ 'VimEnter', 'InsertLeave' }, {
+  callback = switch_to_english,
+  desc = 'Switch to English input on startup and leaving insert mode',
+})
+
 -- disable automatic formatting in text files e.g.) .md
 vim.api.nvim_create_autocmd("FileType", {
   pattern = { "text", "markdown" },
