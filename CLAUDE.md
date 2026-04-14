@@ -6,7 +6,7 @@ Guidance for Claude Code when working with this macOS dotfiles repository.
 
 ```
 dotfiles/
-├── .bin/                   # Executable scripts (setup_mac, i-report)
+├── bin/                    # Executable scripts (setup_mac, i-report)
 ├── .config/
 │   ├── ai-common/         # Shared AI tool configs
 │   ├── git/               # Git configuration

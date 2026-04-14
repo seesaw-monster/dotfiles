@@ -14,7 +14,7 @@ git clone git@github.com:seesaw-monster/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 
 # macOS完全セットアップを実行
-./.bin/setup_mac
+./bin/setup_mac
 ```
 
 ### インストール後の設定
@@ -43,7 +43,7 @@ cd ~/dotfiles
 
    環境設定が以下のファイルから読み込まれます：
    - `.zprofile`: Homebrew初期化（Apple Silicon/Intel自動判定）
-   - `path.zsh`: PATH設定（`~/dotfiles/.bin`、`~/go/bin` など）
+   - `path.zsh`: PATH設定（`~/dotfiles/bin`、`~/go/bin` など）
 
 4. **YabaiとSkhdのアクセシビリティ権限を設定**
    - システム設定 > プライバシーとセキュリティ > アクセシビリティ
@@ -94,7 +94,7 @@ brew bundle --file=~/dotfiles/Brewfile
 ## 🤖 Codex 設定
 
 Codex の設定は `~/dotfiles/.config/codex` で管理します。  
-`./.bin/setup_mac` 実行時に `~/.codex` へシンボリックリンクされます。  
+`./bin/setup_mac` 実行時に `~/.codex` へシンボリックリンクされます。  
 個人情報や履歴・キャッシュは `.config/codex/.gitignore` で除外しています。
 
 ## 🛠️ ユーティリティスクリプト
