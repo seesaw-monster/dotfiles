@@ -22,6 +22,9 @@ if command -v fzf >/dev/null 2>&1; then
     --color=marker:#87ff00,spinner:#af5fff,header:#87afaf
   "
 
+  # Ctrl-r (history search) does not need file preview
+  export FZF_CTRL_R_OPTS="--no-preview"
+
   # bat がインストールされていない場合は cat にフォールバック
   if ! command -v bat >/dev/null 2>&1; then
     export FZF_DEFAULT_OPTS="
