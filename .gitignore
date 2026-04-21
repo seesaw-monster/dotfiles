@@ -57,6 +57,9 @@ docs/template/i-report.md
 # Codex 認証情報
 .config/codex/auth.json
 
+# Codex インストール固有ID（マシン固有・自動生成）
+.config/codex/installation_id
+
 # Codex 個人設定（プロジェクトパス、trust_level等）
 .config/codex/config.toml
 .config/codex/config.local.toml
