@@ -25,16 +25,46 @@
       "mcp__serena__search_for_pattern"
     ],
     "deny": [
-      "NotebbokEdit"
+      "Bash(*:deploy:*)",
+      "Bash(curl *|*sh)",
+      "Bash(npm publish:*)",
+      "Bash(pnpm publish:*)",
+      "Bash(rm -rf:*)",
+      "Bash(rm -r:*)",
+      "Bash(rsync:*)",
+      "Bash(scp:*)",
+      "Bash(ssh:*)",
+      "Bash(su:*)",
+      "Bash(sudo:*)",
+      "Bash(wget *|*sh)",
+      "Bash(yarn publish:*)",
+      "NotebbokEdit",
+			"Read(**/credentials*)",
+			"Read(**/.env)",
+			"Read(**/.env.*)"
     ],
     "ask": [
+      "Bash(brew install:*)",
       "Bash(chmod:*)",
+      "Bash(chown:*)",
       "Bash(curl:*)",
+      "Bash(defaluts write:*)",
+      "Bash(git add:*)",
+      "Bash(git checkout:*)",
+      "Bash(git clean:*)",
       "Bash(git commit:*)",
       "Bash(git merge:*)",
       "Bash(git push:*)",
       "Bash(git reset:*)",
       "Bash(git rebase:*)",
+      "Bash(kill:*)",
+      "Bash(killall:*)",
+      "Bash(mysql:*)",
+      "Bash(open:*)",
+      "Bash(osascript:*)",
+      "Bash(pkill:*)",
+      "Bash(psql:*)",
+      "Bash(pip install:*)",
       "Bash(npm install:*)",
       "Bash(rm:*)",
       "Bash(sudo:*)"
@@ -241,11 +271,12 @@
   },
   "outputStyle": "Explanatory",
   "language": "Japanese",
+  "effortLevel": "high",
   "plansDirectory": "./.config/claude/plans",
   "mcpServers": {
     "github": {
       "command": "mcp-github"
     }
   },
-  "effortLevel": "high"
+  "skipAutoPermissionPrompt": true
 }
