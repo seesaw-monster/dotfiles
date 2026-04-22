@@ -26,8 +26,40 @@ return {
         local filetype = vim.bo.filetype
         local filepath = vim.fn.expand("%:.")
 
-        -- sidekick を開く
-        cli.toggle({ name = "claude", focus = true })
+        -- sidekick を開く（外部セッション除外、直接ターゲット選択）
+        local State = require("sidekick.cli.state")
+        local all = State.get({ name = "claude" })
+
+        -- Prefer existing sidekick terminal, otherwise start new session
+        local target
+        for _, s in ipairs(all) do
+          if s.terminal then
+            target = s
+            break
+          end
+        end
+        if not target then
+          for _, s in ipairs(all) do
+            if not s.session then
+              target = s
+              break
+            end
+          end
+        end
+
+        if target then
+          local state, attached = State.attach(target)
+          vim.schedule(function()
+            if state and state.terminal then
+              if not attached then
+                state.terminal:toggle()
+              end
+              if state.terminal:is_open() then
+                state.terminal:focus()
+              end
+            end
+          end)
+        end
 
         -- gitcommit ファイルタイプの場合: /akapen <commit内容> を事前入力
         if filetype == "gitcommit" then
