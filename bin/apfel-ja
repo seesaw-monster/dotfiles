@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+
+# apfel-ja - Run apfel (Apple Intelligence CLI) with Japanese I/O
+# via plamo-translate (JA -> EN -> apfel -> EN -> JA).
+#
+# Usage:
+#   apfel-ja "日本語プロンプト"
+#   echo "日本語プロンプト" | apfel-ja
+#   apfel-ja "プロンプト" -- --temperature 0.3 --max-tokens 128
+
+set -euo pipefail
+
+ja_prompt=""
+apfel_args=()
+while (($#)); do
+  case "$1" in
+    --)
+      shift
+      apfel_args=("$@")
+      break
+      ;;
+    -h|--help)
+      cat <<'USAGE'
+使用方法:
+  apfel-ja "日本語プロンプト" [-- apfelへの追加オプション]
+  echo "日本語プロンプト" | apfel-ja
+
+例:
+  apfel-ja "Swiftの構造体とクラスの違いを3点"
+  apfel-ja "短く挨拶して" -- --temperature 0.2 --max-tokens 64
+USAGE
+      exit 0
+      ;;
+    *)
+      ja_prompt+="${ja_prompt:+ }$1"
+      shift
+      ;;
+  esac
+done
+
+if [[ -z "$ja_prompt" ]] && [[ ! -t 0 ]]; then
+  ja_prompt="$(cat)"
+fi
+
+if [[ -z "$ja_prompt" ]]; then
+  echo "使用方法: apfel-ja \"日本語プロンプト\" [-- apfelへの追加オプション]" >&2
+  exit 1
+fi
+
+en_prompt="$(plamo-translate --no-stream \
+  --from Japanese --to English \
+  --input "$ja_prompt")"
+
+echo "🍎  apfel 実行中..." >&2
+en_response="$(apfel --quiet ${apfel_args[@]+"${apfel_args[@]}"} "$en_prompt")"
+
+ja_response="$(plamo-translate --no-stream \
+  --from English --to Japanese \
+  --input "$en_response")"
+
+printf '%s\n' "$ja_response"
