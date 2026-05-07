@@ -39,9 +39,9 @@
       "Bash(wget *|*sh)",
       "Bash(yarn publish:*)",
       "NotebbokEdit",
-			"Read(**/credentials*)",
-			"Read(**/.env)",
-			"Read(**/.env.*)"
+      "Read(**/credentials*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)"
     ],
     "ask": [
       "Bash(brew install:*)",
@@ -273,10 +273,10 @@
   "language": "Japanese",
   "effortLevel": "high",
   "plansDirectory": "./.config/claude/plans",
+  "theme": "auto",
   "mcpServers": {
     "github": {
       "command": "mcp-github"
     }
-  },
-  "skipAutoPermissionPrompt": true
+  }
 }
