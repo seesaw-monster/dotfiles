@@ -38,11 +38,10 @@ $ARGUMENTS
 
 ## Worktree Path Convention
 
-- Worktrees are placed as siblings of the repository root
-- Path format: `../<repo-name>-wt-<branch-slug>`
-  - `<repo-name>`: basename of the repository root directory
-  - `<branch-slug>`: branch name with `/` replaced by `-`
-- Example: for repo `dotfiles` and branch `feature/add-dark-mode`, the path is `../dotfiles-wt-feature-add-dark-mode`
+- Worktrees are managed by `gwq` and placed under `~/worktrees`
+- Path format: `~/worktrees/<host>/<owner>/<repo>/<branch>`
+  - Determined automatically by `gwq` based on its `naming.template` config
+- Example: for repo `dotfiles` and branch `feature/add-dark-mode` on GitHub, the path is `~/worktrees/github.com/seesaw-monster/dotfiles/feature/add-dark-mode`
 
 ## Workflow
 

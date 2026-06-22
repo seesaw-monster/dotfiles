@@ -67,6 +67,30 @@ fcd() {
   fi
 }
 
+# fzfでgit worktreeを選択してcdする
+cdwt() {
+  if ! git rev-parse --git-dir &>/dev/null; then
+    echo "Error: not in a git repository" >&2
+    return 1
+  fi
+
+  local selected
+  selected=$(git worktree list | awk '{
+    path=$1; name=path; sub(/.*\//, "", name); $1=""
+    printf "%s\t%s\t%s\n", name, path, $0
+  }' | fzf \
+    --delimiter $'\t' \
+    --with-nth '1' \
+    --preview 'eza -Ta --color=always --icons {2} 2>/dev/null || ls -la --color=always {2}' \
+    --preview-window 'right:50%:wrap' \
+    --prompt 'worktree> ')
+  if [ -n "$selected" ]; then
+    local dir=$(echo "$selected" | cut -d$'\t' -f2)
+    print -s "cd ${(q)dir}"
+    cd "$dir"
+  fi
+}
+
 # fzfでghq管理リポジトリを選択してcdする
 gcd() {
   if ! command -v ghq >/dev/null 2>&1; then
