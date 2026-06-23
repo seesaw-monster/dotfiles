@@ -259,7 +259,8 @@
     "security-guidance@claude-plugins-official": true,
     "explanatory-output-style@claude-plugins-official": true,
     "code-review@claude-plugins-official": true,
-    "codex@openai-codex": true
+    "codex@openai-codex": true,
+    "gopls-lsp@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "openai-codex": {
@@ -278,5 +279,6 @@
     "github": {
       "command": "mcp-github"
     }
-  }
+  },
+  "skipWorkflowUsageWarning": true
 }

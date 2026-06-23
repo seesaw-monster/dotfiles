@@ -14,6 +14,9 @@ return {
         split = {
           width = 80, -- サイドパネル幅
         },
+        keys = {
+          nav_left = false, -- disable <C-h> nav so it passes through as backspace
+        },
       },
     },
   },
