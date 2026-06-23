@@ -1,1 +1,5 @@
 prefix_rule(pattern=["go", "test"], decision="allow")
+prefix_rule(pattern=["gh", "pr", "view"], decision="allow")
+prefix_rule(pattern=["pnpm", "vitest"], decision="allow")
+prefix_rule(pattern=["gh", "issue", "view"], decision="allow")
+prefix_rule(pattern=["git", "fetch"], decision="allow")
