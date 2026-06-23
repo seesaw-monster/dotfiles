@@ -143,6 +143,7 @@ Claude Codeで使用できるMCPサーバーの管理機能を提供します。
 - `/issue-handling <番号>` - Issue の確認と対応
 - `/make-pr <ブランチ>` - PR の作成
 - `/review-handling <番号>` - レビューコメントへの対応
+- `/review-diff-code` - ステージング前(未ステージ)の差分を `.coderabbit.yaml` に基づいてローカルレビュー
 
 #### GitHub MCP の使用（オプション）
 以下の場合のみ GitHub MCP サーバーを使用してください：
