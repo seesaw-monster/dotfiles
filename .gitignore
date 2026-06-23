@@ -47,8 +47,19 @@ docs/template/i-report.md
 # block list
 .config/claude/plugins/blocklist.json
 
-# changelog
-.config/claude/cache/changelog.md
+# cache（changelog, my-closed-issues 等の自動生成ファイル）
+.config/claude/cache/
+
+# runtime state（最終クリーンアップ時刻）
+.config/claude/.last-cleanup
+
+# Claude Code 認証・デーモン（ランタイム状態）
+.config/claude/.last-update-result.json
+.config/claude/daemon-auth-cooldown
+.config/claude/daemon-auth-status.json
+.config/claude/daemon/
+.config/claude/jobs/
+.config/claude/security/
 
 
 # ============================================
@@ -86,6 +97,16 @@ docs/template/i-report.md
 # Codex スキルシステム（自動インストール・管理）
 .config/codex/skills/
 
+# Codex ランタイム状態・自動生成
+.config/codex/AGENTS.md
+.config/codex/ambient-suggestions/
+.config/codex/chrome-native-hosts-v2.json
+.config/codex/computer-use/
+.config/codex/packages/
+.config/codex/plugins/
+.config/codex/process_manager/
+.config/codex/session_index.jsonl
+
 # ============================================
 # Claude Code
 # ============================================
@@ -100,6 +121,7 @@ docs/template/i-report.md
 .config/claude/plugins/install-counts-cache.json
 .config/claude/plugins/marketplaces/
 .config/claude/plugins/cache/
+.config/claude/plugins/.last_inuse_sweep
 
 # Claude Code Chrome連携（環境固有の自動生成ファイル）
 .config/claude/chrome/
