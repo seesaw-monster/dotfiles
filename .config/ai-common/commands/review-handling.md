@@ -36,5 +36,42 @@ Please check directly on the GitHub Web UI.
 3. Consider appropriate response for each comment/suggestion
 4. Apply necessary fixes to files
 5. If there are changes, execute git push
+6. After pushing, reply to each resolved review comment to confirm it has been addressed
 
 If you make changes to files, please execute git push as well
+
+## How to Reply to Review Comments
+
+After resolving each comment, reply directly to that comment's thread to close the loop with the reviewer. Do not post a separate general summary comment.
+
+### Inline review thread replies (code comments) — preferred method
+First, retrieve the comment IDs:
+```bash
+# List inline review comments with their IDs
+gh api repos/{owner}/{repo}/pulls/<PR_NUMBER>/comments \
+  --jq '.[] | {id: .id, path: .path, body: .body}'
+```
+
+Then reply to each comment by ID:
+```bash
+gh api repos/{owner}/{repo}/pulls/<PR_NUMBER>/comments/<COMMENT_ID>/replies \
+  --method POST \
+  --field body="Fixed. <brief explanation>"
+```
+
+Replace `{owner}` and `{repo}` using:
+```bash
+gh repo view --json owner,name --jq '"\(.owner.login)/\(.name)"'
+```
+
+### General PR comments — fallback only
+Only use `gh pr comment` when a review comment cannot be replied to inline (e.g. it is a top-level PR review comment not attached to a specific line/thread):
+```bash
+gh pr comment <PR_NUMBER> --body "Fixed. <brief explanation, referencing which comment this addresses>"
+```
+
+### Reply content guidelines
+- Reply to every addressed comment individually — do not batch multiple comments into one summary reply
+- Briefly explain what was changed and why
+- If you intentionally did NOT apply the suggestion, explain the reason clearly
+- Keep replies concise but informative
