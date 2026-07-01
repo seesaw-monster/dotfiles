@@ -44,6 +44,9 @@ vim.o.splitright = true
 -- search ################################################################################
 -- vim.o.inserch = true
 vim.o.wrapscan = true
+-- ignore case, but be case-sensitive when the pattern contains an uppercase letter
+vim.o.ignorecase = true
+vim.o.smartcase = true
 -- highlight search result
 vim.o.hlsearch = true
 -- disable highlighting
