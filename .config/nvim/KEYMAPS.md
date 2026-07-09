@@ -139,7 +139,31 @@
 
 ---
 
-## 6. 旧設定 (dein_lazy.toml)
+## 6. バッファタブ (barbar.lua)
+
+[barbar.nvim](https://github.com/romgrk/barbar.nvim) によるバッファのタブ表示。macOS ターミナルで化けやすい barbar デフォルトの Alt キーは使わず、`<Tab>`/`<S-Tab>` と `<leader>t` 系に統一。
+
+⚠️ `<leader>b`（単体）は debugger.lua の `DapToggleBreakpoint` が既に使用しているため、barbar のプレフィックスは `<leader>b` ではなく `<leader>t` を採用（前方一致による入力待ちの衝突を回避）。
+
+### バッファ切り替え
+| キー | モード | 動作 | 説明 |
+|------|---------|------|------|
+| `<Tab>` | Normal | `:BufferNext<CR>` | 次バッファへ |
+| `<S-Tab>` | Normal | `:BufferPrevious<CR>` | 前バッファへ |
+
+### バッファ操作
+| キー | モード | 動作 | 説明 |
+|------|---------|------|------|
+| `<leader>tp` | Normal | `:BufferPin<CR>` | ピン留めトグル |
+| `<leader>tc` | Normal | `:BufferClose<CR>` | バッファを閉じる |
+| `<leader>tj` | Normal | `:BufferPick<CR>` | ピックモードでジャンプ |
+| `<leader>t<` | Normal | `:BufferMovePrevious<CR>` | タブを左へ移動 |
+| `<leader>t>` | Normal | `:BufferMoveNext<CR>` | タブを右へ移動 |
+| `<leader>1`〜`<leader>9` | Normal | `:BufferGoto {N}<CR>` | N番目のバッファへ |
+
+---
+
+## 8. 旧設定 (dein_lazy.toml)
 
 ### 補完関連 (無効化済み)
 | キー | モード | 動作 | 説明 |
@@ -163,7 +187,7 @@
 
 ## Leader キー
 
-デフォルト leader キーは `\` です。（明示的な設定はありません）
+leader キーは `base.lua` で `<Space>` に変更されています（`vim.g.mapleader = ' '`）。
 
 ---
 
