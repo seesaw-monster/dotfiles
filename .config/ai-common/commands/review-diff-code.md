@@ -1,12 +1,12 @@
 ---
 description: ステージング前(未ステージ)の差分を .coderabbit.yaml の設定に基づいてローカルレビューする
-allowed-tools: Bash, Read, Glob
+allowed-tools: Bash, Read, Glob, Write
 argument-hint: (引数なし) git add 前の変更をレビュー
 ---
 
 # /review-diff-code — ステージング前ローカルレビュー
 
-未ステージの変更（`git diff`）を `.coderabbit.yaml` の設定に基づいてレビューし、ローカルに表示する。PR 投稿は行わない。
+未ステージの変更（`git diff`）を `.coderabbit.yaml` の設定に基づいてレビューし、ローカルに表示・`.md` ファイルへ出力する。PR 投稿は行わない。
 
 <instructions>
 
@@ -128,11 +128,11 @@ git diff -- <ファイル1> <ファイル2> ...
 - `suggestion`: より良い実装・リファクタリング提案
 - `nitpick`: スタイル・微細な改善点
 
-## Step 7: 結果表示
+## Step 7: 結果生成
 
-全グループのレビュー結果をまとめて**日本語**で表示する。
+全グループのレビュー結果をまとめて**日本語**の Markdown として生成する。
 
-### 表示フォーマット
+### フォーマット
 
 ```
 ## /review-diff-code 結果
@@ -161,7 +161,16 @@ git diff -- <ファイル1> <ファイル2> ...
 ```
 
 指摘が 0 件のグループは「指摘なし ✓」と表示。
-全体で指摘が 0 件なら「**指摘なし ✓** — ステージングして問題ありません」と表示して終了。
+全体で指摘が 0 件なら「**指摘なし ✓** — ステージングして問題ありません」のみを本文とする。
+
+この Markdown 本文を `reviewMarkdown` として保持する。
+
+## Step 8: ファイル出力・表示
+
+1. `git rev-parse --show-toplevel` でリポジトリのルートパスを取得する
+2. ルート直下の `review-diff-code.md` に `reviewMarkdown` を Write ツールで書き込む（既存ファイルがあれば上書き）
+3. 同じ内容をそのままチャット上にも表示する
+4. 末尾に一言添える: 「レビュー結果を `review-diff-code.md` に出力しました（毎回上書きされます。リポジトリにコミットしたくない場合は `.gitignore` への追加を検討してください）」
 
 **PR への投稿は行わない。**
 
