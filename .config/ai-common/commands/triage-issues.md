@@ -5,6 +5,8 @@ argument-hint: <issue-number>
 
 Triage GitHub Issues in the current repository and determine whether each should be kept, closed, or moved to needs-info status.
 
+Evaluation philosophy: **content quality comes first**. Age (staleness) alone is never sufficient reason to close an issue. Use staleness as a supporting signal only when combined with a content-quality problem (unclear body, no reproduction steps, etc.).
+
 ## How to invoke
 
 ```
@@ -39,7 +41,12 @@ git log --oneline --all --grep="#$ARGUMENTS" | head -10
 
 ### Step A-2: Evaluate
 
-Apply the criteria below and decide on a verdict.
+Apply the criteria table in order. Ask yourself:
+1. **Is the content actionable?** — Does the body contain enough information to reproduce or fix the problem?
+2. **Is it still relevant?** — Has it been resolved in a merged PR or commit?
+3. **Is someone engaged?** — Assignee, recent comments, linked milestone?
+
+Only after answering these questions, consider age as a tiebreaker. Do NOT close an issue solely because it is old.
 
 ### Step A-3: Present verdict
 
@@ -87,7 +94,11 @@ gh issue list --state open --limit 200 \
 
 ### Step B-2: Evaluate each issue
 
-Apply the criteria table to every issue.
+For each issue, evaluate in this order:
+1. **Content quality first** — is the body actionable? Does it have reproduction steps (if a bug)? Is there a clear problem statement?
+2. **Resolution status** — search PRs and commits for references; if resolved, CLOSE regardless of age.
+3. **Engagement signals** — assignee, milestone, recent comments indicate KEEP.
+4. **Staleness as amplifier only** — if content is already weak, staleness strengthens the case for CLOSE or NEEDS_INFO; if content is solid, staleness alone does not change the verdict.
 
 ### Step B-3: Generate triage report
 
@@ -120,18 +131,35 @@ Execute `gh issue close` and `gh issue comment` only after confirmation.
 
 ## Evaluation Criteria
 
-| Criterion | Signal | Typical verdict |
-|-----------|--------|-----------------|
-| `duplicate` label | Exact duplicate of another issue | CLOSE |
-| `wontfix` / `invalid` label | Intentionally declined | CLOSE |
-| Already fixed in merged PR/commit | Referenced and resolved | CLOSE |
-| Stale + no assignee + no discussion | Forgotten with no momentum | CLOSE |
-| Body empty or title-only | No reproduction steps or context | NEEDS_INFO |
-| `waiting-for-info` label, no reply > threshold | Requester went silent | NEEDS_INFO |
-| Has milestone | Planned work, even if quiet | KEEP (escalate to NEEDS_INFO if very stale) |
-| `pinned` label | Deliberately pinned | KEEP always |
-| Active discussion or recent commit reference | Still being worked on | KEEP |
+Evaluate in the order listed. The first matching rule wins.
+
+### Primary — content-based (evaluated before time signals)
+
+| Criterion | Signal | Verdict |
+|-----------|--------|---------|
+| `duplicate` label | Exact duplicate of another open issue | CLOSE |
+| `wontfix` / `invalid` label | Intentionally declined by maintainer | CLOSE |
+| Already fixed in a merged PR or commit | Problem is gone; verify in code/git log | CLOSE |
+| Body empty or title-only, no follow-up | No actionable information; requester never elaborated | CLOSE |
+| Problem statement is vague AND no one engaged | Cannot be acted on as written | NEEDS_INFO |
+| No reproduction steps for a bug report | Cannot verify or fix without them | NEEDS_INFO |
+| `waiting-for-info` label AND requester never replied | Reporter went silent after info was requested | NEEDS_INFO (→ CLOSE after second ping) |
+| `pinned` label | Deliberately pinned by maintainer | KEEP (always) |
+| Has milestone | Planned work | KEEP (at most NEEDS_INFO if body is unclear) |
 | Assigned to someone | Someone owns it | KEEP |
+| Clear problem statement + reproduction steps | Actionable even if quiet | KEEP |
+| Active discussion or recent commit reference | Still being worked on | KEEP |
+
+### Secondary — time as a supporting signal only
+
+Staleness **alone does not justify CLOSE**. Apply it only to amplify a content-quality problem already identified above:
+
+| Content problem | + Stale? | Final verdict |
+|-----------------|----------|---------------|
+| Vague body, no engagement | Yes | Upgrade NEEDS_INFO → CLOSE |
+| Clear bug, no assignee, no activity | Yes | KEEP (still actionable) |
+| `waiting-for-info`, no reply | Yes (> threshold) | CLOSE |
+| Body is solid, milestone set | Yes | KEEP |
 
 ---
 
@@ -141,3 +169,4 @@ Execute `gh issue close` and `gh issue comment` only after confirmation.
 - Issues with a milestone set must not be CLOSE — escalate to NEEDS_INFO at most
 - `pinned` label → always KEEP, no exceptions
 - Do NOT close or comment without explicit user confirmation
+- **Staleness is a supporting signal only** — never the primary reason for CLOSE. A well-written, unresolved issue should be KEEP even if it has been quiet for years.
