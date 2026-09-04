@@ -61,6 +61,35 @@ create_symlink() {
     echo_info "シンボリックリンクを作成: $target -> $source"
 }
 
+# herdr integration install が書き込む herdr-agent-state.sh 呼び出しは
+# シングルクォートで囲まれた絶対パス（例: 'bash '/Users/<user>/.claude/hooks/herdr-agent-state.sh' session'）
+# になっており、$HOME 展開が効かないため実ユーザー名が直書きされる。
+# これを "$HOME/..." 形式（ダブルクォート + 変数展開）へ書き換えることで、
+# フック実行時の展開結果は変えずに、コミットされる内容からユーザー名を消す。
+portabilize_herdr_hook_path() {
+    local file=$1
+    [ -f "$file" ] || return 0
+
+    HOME="$HOME" python3 - "$file" <<'PY'
+import os
+import re
+import sys
+
+path = sys.argv[1]
+home = os.environ["HOME"]
+
+with open(path, encoding="utf-8") as f:
+    text = f.read()
+
+pattern = re.compile(r"'" + re.escape(home) + r"(/[^']*herdr-agent-state\.(?:sh|js))'")
+new_text, count = pattern.subn(lambda m: '\\"$HOME' + m.group(1) + '\\"', text)
+
+if count:
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(new_text)
+PY
+}
+
 # Homebrewがインストールされているか確認
 check_homebrew() {
     if ! command -v brew &> /dev/null; then
@@ -216,11 +245,13 @@ echo_info "Claude設定をインストール中..."
 create_symlink "$DOTFILES_DIR/.config/claude" "$HOME/.claude"
 # commands は claude ディレクトリ内のシンボリックリンク (../ai-common/commands) で解決される
 herdr integration install claude || true
+portabilize_herdr_hook_path "$HOME/.claude/settings.json"
 
 # Codex設定
 echo_info "Codex設定をインストール中..."
 create_symlink "$DOTFILES_DIR/.config/codex" "$HOME/.codex"
 herdr integration install codex || true
+portabilize_herdr_hook_path "$HOME/.codex/hooks.json"
 
 # Kiro設定
 echo_info "Kiro設定をインストール中..."
