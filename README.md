@@ -97,6 +97,19 @@ Codex の設定は `~/dotfiles/.config/codex` で管理します。
 `./bin/setup_mac` 実行時に `~/.codex` へシンボリックリンクされます。  
 個人情報や履歴・キャッシュは `.config/codex/.gitignore` で除外しています。
 
+## 🖥️ herdr（ターミナルマルチプレクサ）設定
+
+herdr の設定は `~/dotfiles/.config/herdr` で管理します（`config.toml` と `scripts/`）。  
+`./bin/setup_mac` 実行時に `~/.config/herdr` へシンボリックリンクされ、テーマ自動追従用の LaunchAgent も併せてセットアップされます。
+
+Claude Code・Codex・OpenCode 向けの herdr 連携フック（`herdr-agent-state.*`）は herdr 自身が生成・管理するファイルのため追跡対象外です。`./bin/setup_mac` 実行時に `herdr integration install <claude|codex|opencode>` が自動実行され、各ツールのシンボリックリンク作成直後にセットアップされます。herdr が連携をアップデートした場合など、手動で再同期したいときは以下を実行してください：
+
+```bash
+herdr integration install claude
+herdr integration install codex
+herdr integration install opencode
+```
+
 ## 🛠️ ユーティリティスクリプト
 
 ### i-report.sh - 業務用作業報告自動生成

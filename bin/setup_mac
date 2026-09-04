@@ -209,15 +209,18 @@ create_symlink "$DOTFILES_DIR/.config/npm/.npmrc" "$HOME/.npmrc"
 echo_info "OpenCode設定をインストール中..."
 create_symlink "$DOTFILES_DIR/.config/opencode" "$HOME/.config/opencode"
 # commands は opencode ディレクトリ内のシンボリックリンク (../ai-common/commands) で解決される
+herdr integration install opencode || true
 
 # Claude設定
 echo_info "Claude設定をインストール中..."
 create_symlink "$DOTFILES_DIR/.config/claude" "$HOME/.claude"
 # commands は claude ディレクトリ内のシンボリックリンク (../ai-common/commands) で解決される
+herdr integration install claude || true
 
 # Codex設定
 echo_info "Codex設定をインストール中..."
 create_symlink "$DOTFILES_DIR/.config/codex" "$HOME/.codex"
+herdr integration install codex || true
 
 # Kiro設定
 echo_info "Kiro設定をインストール中..."

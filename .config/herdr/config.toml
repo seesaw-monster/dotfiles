@@ -52,12 +52,6 @@ focus_pane_right = "prefix+l"
 split_vertical = "prefix+s"
 split_horizontal = "prefix+v"
 
-# Copy last command + output to clipboard: Ctrl-t y
-[[keys.command]]
-key = "prefix+y"
-type = "shell"
-command = "python3 ~/.config/herdr/scripts/copy_last_output.sh"
-
 [experimental]
 # Native replacement for the tmux config's macism run-shell hack:
 # auto-switch to an ASCII-capable input source while prefix mode is active,
@@ -70,6 +64,4 @@ switch_ascii_input_source_in_prefix = true
 show_agent_labels_on_pane_borders = true
 
 [ui.toast]
-# Off by default in herdr; tmux always showed feedback via display-message,
-# so turn on in-app toasts (used by the Ctrl-t y copy_last_output.sh script).
-delivery = "system"
+delivery = "none"

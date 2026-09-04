@@ -1,11 +1,59 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "autoUpdatesChannel": "stable",
   "cleanupPeriodDays": 9999,
-  "env": {
-    "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1",
-    "ENABLE_TOOL_SEARCH": "true",
-    "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1"
+  "effortLevel": "high",
+  "enabledPlugins": {
+    "code-review@claude-plugins-official": true,
+    "codex@openai-codex": true,
+    "commit-commands@claude-plugins-official": true,
+    "context7@claude-plugins-official": true,
+    "explanatory-output-style@claude-plugins-official": true,
+    "frontend-design@claude-plugins-official": true,
+    "gopls-lsp@claude-plugins-official": true,
+    "modern-go-guidelines@goland-claude-marketplace": true,
+    "security-guidance@claude-plugins-official": true
   },
+  "env": {
+    "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1",
+    "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1",
+    "ENABLE_TOOL_SEARCH": "true"
+  },
+  "extraKnownMarketplaces": {
+    "goland-claude-marketplace": {
+      "source": {
+        "repo": "JetBrains/go-modern-guidelines",
+        "source": "github"
+      }
+    },
+    "openai-codex": {
+      "source": {
+        "repo": "openai/codex-plugin-cc",
+        "source": "github"
+      }
+    }
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "command": "bash \"$HOME/.claude/hooks/herdr-agent-state.sh\" session",
+            "timeout": 10,
+            "type": "command"
+          }
+        ],
+        "matcher": "*"
+      }
+    ]
+  },
+  "language": "Japanese",
+  "mcpServers": {
+    "github": {
+      "command": "mcp-github"
+    }
+  },
+  "outputStyle": "Explanatory",
   "permissions": {
     "allow": [
       "Bash(cat:*)",
@@ -23,25 +71,6 @@
       "mcp__serena__find_file",
       "mcp__serena__list_dir",
       "mcp__serena__search_for_pattern"
-    ],
-    "deny": [
-      "Bash(*:deploy:*)",
-      "Bash(curl *|*sh)",
-      "Bash(npm publish:*)",
-      "Bash(pnpm publish:*)",
-      "Bash(rm -rf:*)",
-      "Bash(rm -r:*)",
-      "Bash(rsync:*)",
-      "Bash(scp:*)",
-      "Bash(ssh:*)",
-      "Bash(su:*)",
-      "Bash(sudo:*)",
-      "Bash(wget *|*sh)",
-      "Bash(yarn publish:*)",
-      "NotebbokEdit",
-      "Read(**/credentials*)",
-      "Read(**/.env)",
-      "Read(**/.env.*)"
     ],
     "ask": [
       "Bash(brew install:*)",
@@ -68,217 +97,33 @@
       "Bash(npm install:*)",
       "Bash(rm:*)",
       "Bash(sudo:*)"
+    ],
+    "deny": [
+      "Bash(*:deploy:*)",
+      "Bash(curl *|*sh)",
+      "Bash(npm publish:*)",
+      "Bash(pnpm publish:*)",
+      "Bash(rm -rf:*)",
+      "Bash(rm -r:*)",
+      "Bash(rsync:*)",
+      "Bash(scp:*)",
+      "Bash(ssh:*)",
+      "Bash(su:*)",
+      "Bash(sudo:*)",
+      "Bash(wget *|*sh)",
+      "Bash(yarn publish:*)",
+      "NotebbokEdit",
+      "Read(**/credentials*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)"
     ]
   },
-  "hooks": {
-    "SessionStart": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.config/tmux/plugins/tmux-agent-sidebar/hook.sh claude session-start"
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.config/tmux/plugins/tmux-agent-sidebar/hook.sh claude session-end"
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.config/tmux/plugins/tmux-agent-sidebar/hook.sh claude user-prompt-submit"
-          }
-        ]
-      }
-    ],
-    "Notification": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.config/tmux/plugins/tmux-agent-sidebar/hook.sh claude notification"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.config/tmux/plugins/tmux-agent-sidebar/hook.sh claude stop"
-          }
-        ]
-      }
-    ],
-    "StopFailure": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.config/tmux/plugins/tmux-agent-sidebar/hook.sh claude stop-failure"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.config/tmux/plugins/tmux-agent-sidebar/hook.sh claude activity-log"
-          }
-        ]
-      }
-    ],
-    "PermissionDenied": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.config/tmux/plugins/tmux-agent-sidebar/hook.sh claude permission-denied"
-          }
-        ]
-      }
-    ],
-    "CwdChanged": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.config/tmux/plugins/tmux-agent-sidebar/hook.sh claude cwd-changed"
-          }
-        ]
-      }
-    ],
-    "SubagentStart": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.config/tmux/plugins/tmux-agent-sidebar/hook.sh claude subagent-start"
-          }
-        ]
-      }
-    ],
-    "SubagentStop": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.config/tmux/plugins/tmux-agent-sidebar/hook.sh claude subagent-stop"
-          }
-        ]
-      }
-    ],
-    "TaskCreated": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.config/tmux/plugins/tmux-agent-sidebar/hook.sh claude task-created"
-          }
-        ]
-      }
-    ],
-    "TaskCompleted": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.config/tmux/plugins/tmux-agent-sidebar/hook.sh claude task-completed"
-          }
-        ]
-      }
-    ],
-    "TeammateIdle": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.config/tmux/plugins/tmux-agent-sidebar/hook.sh claude teammate-idle"
-          }
-        ]
-      }
-    ],
-    "WorktreeCreate": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.config/tmux/plugins/tmux-agent-sidebar/hook.sh claude worktree-create"
-          }
-        ]
-      }
-    ],
-    "WorktreeRemove": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.config/tmux/plugins/tmux-agent-sidebar/hook.sh claude worktree-remove"
-          }
-        ]
-      }
-    ]
-  },
-  "statusLine": {
-    "type": "command",
-    "command": "~/.claude/statusline.sh"
-  },
-  "enabledPlugins": {
-    "frontend-design@claude-plugins-official": true,
-    "context7@claude-plugins-official": true,
-    "commit-commands@claude-plugins-official": true,
-    "security-guidance@claude-plugins-official": true,
-    "explanatory-output-style@claude-plugins-official": true,
-    "code-review@claude-plugins-official": true,
-    "codex@openai-codex": true,
-    "gopls-lsp@claude-plugins-official": true
-  },
-  "extraKnownMarketplaces": {
-    "openai-codex": {
-      "source": {
-        "source": "github",
-        "repo": "openai/codex-plugin-cc"
-      }
-    }
-  },
-  "outputStyle": "Explanatory",
-  "language": "Japanese",
-  "effortLevel": "high",
   "plansDirectory": "./.config/claude/plans",
-  "theme": "auto",
-  "mcpServers": {
-    "github": {
-      "command": "mcp-github"
-    }
+  "skipWorkflowUsageWarning": true,
+  "statusLine": {
+    "command": "~/.claude/statusline.sh",
+    "type": "command"
   },
-  "skipWorkflowUsageWarning": true
+  "theme": "auto",
+  "tui": "fullscreen"
 }
