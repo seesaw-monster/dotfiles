@@ -57,6 +57,8 @@ docs/template/i-report.md
 .config/claude/.last-update-result.json
 .config/claude/daemon-auth-cooldown
 .config/claude/daemon-auth-status.json
+.config/claude/daemon.lock
+.config/claude/daemon.status.json
 .config/claude/daemon/
 .config/claude/jobs/
 .config/claude/security/
@@ -90,6 +92,9 @@ docs/template/i-report.md
 .config/codex/cache/
 .config/codex/vendor_imports/
 .config/codex/.personality_migration
+.config/codex/.sandbox_migration
+.config/codex/state/
+.config/codex/thread-writer-locks/
 .config/codex/*.sqlite
 .config/codex/*.sqlite-shm
 .config/codex/*.sqlite-wal
@@ -119,6 +124,7 @@ docs/template/i-report.md
 .config/claude/plugins/installed_plugins.json
 .config/claude/plugins/known_marketplaces.json
 .config/claude/plugins/install-counts-cache.json
+.config/claude/plugins/plugin-catalog-cache.json
 .config/claude/plugins/marketplaces/
 .config/claude/plugins/cache/
 .config/claude/plugins/.last_inuse_sweep
@@ -141,6 +147,23 @@ docs/template/i-report.md
 # Claude Code MCP 認証キャッシュ（環境固有）
 .config/claude/mcp-needs-auth-cache.json
 
+# Claude Code 組織ポリシー・リモート設定（アカウント固有・自動生成）
+.config/claude/policy-limits.json
+.config/claude/remote-settings.json
+
+# 外部ディレクトリへのシンボリックリンク（herdr等が管理する共有 skill ストアを参照するもの）
+.config/claude/skills/terminal-browser
+
+# ============================================
+# herdr 連携フック（claude/codex/opencode 共通）
+# ============================================
+# herdr integration install が生成・上書きするファイル。HERDR_INTEGRATION_VERSION が
+# 上がるたびに内容が変わるため追跡対象にせず、setup_mac 実行時に `herdr integration
+# install <tool>` で都度再生成する。
+.config/claude/hooks/herdr-agent-state.sh
+.config/codex/herdr-agent-state.sh
+.config/opencode/plugins/herdr-agent-state.js
+
 # ============================================
 # 環境変数・シークレット
 # ============================================
@@ -153,7 +176,8 @@ credentials.json
 # ============================================
 # tmux
 # ============================================
-# tmux プラグイン（tpm で自動管理）
+# tmux プラグイン（tpm で自動管理。tmux-agent-sidebar が依存するため設定ディレクトリ自体は
+# 残置しているが、入れ子の .git を含むプラグイン本体はコミット対象外）
 .config/tmux/plugins/
 
 # ============================================
@@ -164,6 +188,9 @@ credentials.json
 **/github-copilot/
 *.log
 *.cache
+
+# cclens（ローカル解析ツールが生成する SQLite DB）
+cclens.db
 
 # ============================================
 # OS固有
