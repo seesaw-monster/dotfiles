@@ -9,7 +9,9 @@ brew "mise"
 # シェル関連
 brew "zsh"
 brew "zplug"
-brew "tmux"
+
+# ターミナルマルチプレクサ（AIエージェント向け。tmuxから移行）
+brew "herdr"
 
 # シェル強化ツール
 brew "fzf"      # ファジーファインダー
@@ -27,7 +29,7 @@ brew "koekeishiya/formulae/skhd"
 # ターミナル
 cask "wezterm"
 
-# IME切替ツール（tmux prefix時の自動英数切替用）
+# IME切替ツール
 tap "laishulu/homebrew"
 brew "laishulu/homebrew/macism"
 

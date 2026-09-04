@@ -13,6 +13,7 @@ dotfiles/
 │   ├── zsh/               # Zsh configuration
 │   ├── nvim/              # Neovim configuration
 │   ├── wezterm/           # WezTerm terminal
+│   ├── herdr/             # herdr terminal multiplexer (config.toml + scripts)
 │   ├── yabai/             # Window manager
 │   ├── skhd/              # Keyboard shortcuts
 │   ├── mise/              # Task runner configuration

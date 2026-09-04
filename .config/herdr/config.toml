@@ -1,0 +1,75 @@
+onboarding = false
+# ==============================================
+# herdr configuration
+# Migrated from tmux (.config/tmux/tmux.conf) to preserve muscle memory:
+#   session -> workspace, window -> tab, pane -> pane
+# ==============================================
+
+[theme]
+# Auto-managed by .config/herdr/scripts/sync_theme.sh, triggered by a
+# LaunchAgent (see bin/setup_mac) that watches for macOS light/dark changes.
+# herdr's own auto_switch/dark_name/light_name only re-detect appearance at
+# client attach time, not while the server keeps running, so this repo drives
+# it directly instead. `name` below gets rewritten in place — manual edits
+# are fine but will be overwritten on the next appearance change.
+name = "tokyo-night-day"
+
+[keys]
+# Prefix key: Ctrl-t (was rebound in tmux to avoid the default Ctrl-b clash
+# and to free Ctrl-b for shell/readline use).
+prefix = "ctrl+t"
+
+# Reload config: Ctrl-t r (matches tmux's plain "r" binding).
+# This swaps herdr's own defaults for reload_config/resize_mode.
+reload_config = "prefix+r"
+resize_mode = "prefix+shift+r"
+
+# Session(workspace) picker: Ctrl-t S (tmux: choose-tree)
+workspace_picker = "prefix+shift+s"
+
+# New window(tab) / new session(workspace): Ctrl-t N / Ctrl-t C
+new_tab = "prefix+shift+n"
+new_workspace = "prefix+shift+c"
+
+# Move between windows(tabs): Ctrl-t J/K (tmux: next-window/previous-window)
+next_tab = "prefix+shift+j"
+previous_tab = "prefix+shift+k"
+
+# Move between sessions(workspaces): Ctrl-t H/L (tmux: switch-client -p/-n)
+previous_workspace = "prefix+shift+h"
+next_workspace = "prefix+shift+l"
+
+# Move between panes: Ctrl-t h/j/k/l (matches herdr defaults already)
+focus_pane_left = "prefix+h"
+focus_pane_down = "prefix+j"
+focus_pane_up = "prefix+k"
+focus_pane_right = "prefix+l"
+
+# Split panes: Ctrl-t s = side-by-side (left/right), Ctrl-t v = stacked (top/bottom)
+# NOTE: verify these land the way you expect — herdr's vertical/horizontal
+# naming reflects the divider orientation, which is the opposite convention
+# from tmux's -h/-v split flags. Swap the two values below if reversed.
+split_vertical = "prefix+s"
+split_horizontal = "prefix+v"
+
+# Copy last command + output to clipboard: Ctrl-t y
+[[keys.command]]
+key = "prefix+y"
+type = "shell"
+command = "python3 ~/.config/herdr/scripts/copy_last_output.sh"
+
+[experimental]
+# Native replacement for the tmux config's macism run-shell hack:
+# auto-switch to an ASCII-capable input source while prefix mode is active,
+# then restore it afterward. macOS only, best-effort.
+switch_ascii_input_source_in_prefix = true
+
+[ui]
+# Show detected agent labels in pane borders (replaces tmux-agent-sidebar,
+# which is no longer needed since herdr tracks agent state natively).
+show_agent_labels_on_pane_borders = true
+
+[ui.toast]
+# Off by default in herdr; tmux always showed feedback via display-message,
+# so turn on in-app toasts (used by the Ctrl-t y copy_last_output.sh script).
+delivery = "system"

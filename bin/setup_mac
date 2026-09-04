@@ -146,15 +146,44 @@ create_symlink "$DOTFILES_DIR/.config/yabai" "$HOME/.config/yabai"
 echo_info "Skhd設定をインストール中..."
 create_symlink "$DOTFILES_DIR/.config/skhd" "$HOME/.config/skhd"
 
-# Tmux設定
-echo_info "Tmux設定をインストール中..."
-create_symlink "$DOTFILES_DIR/.config/tmux" "$HOME/.config/tmux"
+# Herdr設定
+# herdr自体がログ/ソケットを ~/.config/herdr 直下に書き出すため、
+# ディレクトリごとではなく config.toml と scripts/ だけをシンボリックリンクする
+echo_info "Herdr設定をインストール中..."
+mkdir -p "$HOME/.config/herdr"
+create_symlink "$DOTFILES_DIR/.config/herdr/config.toml" "$HOME/.config/herdr/config.toml"
+create_symlink "$DOTFILES_DIR/.config/herdr/scripts" "$HOME/.config/herdr/scripts"
 
-# TPM (tmux plugin manager)
-if [ ! -d "$HOME/.config/tmux/plugins/tpm" ]; then
-    echo_info "TPM をインストール中..."
-    git clone https://github.com/tmux-plugins/tpm "$HOME/.config/tmux/plugins/tpm"
-fi
+# Herdr テーマ自動追従 (LaunchAgent)
+# 絶対パスが必要なプロパティリストのため、リポジトリでは追跡せずここで都度生成する
+echo_info "Herdr テーマ自動追従(LaunchAgent)を設定中..."
+HERDR_THEME_AGENT="$HOME/Library/LaunchAgents/com.dotfiles.herdr-theme-sync.plist"
+cat > "$HERDR_THEME_AGENT" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.dotfiles.herdr-theme-sync</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>$HOME/.config/herdr/scripts/sync_theme.sh</string>
+    </array>
+    <key>WatchPaths</key>
+    <array>
+        <string>$HOME/Library/Preferences/.GlobalPreferences.plist</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>$HOME/Library/Logs/herdr-theme-sync.log</string>
+    <key>StandardErrorPath</key>
+    <string>$HOME/Library/Logs/herdr-theme-sync.log</string>
+</dict>
+</plist>
+EOF
+launchctl unload "$HERDR_THEME_AGENT" 2>/dev/null || true
+launchctl load "$HERDR_THEME_AGENT"
 
 # Yazi設定
 echo_info "Yazi設定をインストール中..."
