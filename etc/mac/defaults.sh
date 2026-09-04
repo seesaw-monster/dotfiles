@@ -58,10 +58,21 @@ apply_default "com.apple.finder" "AppleShowAllFiles" "bool" "true" \
 
 echo ""
 
-# 設定を反映するために Finder を再起動
+# Window Manager 設定
+echo_step "Window Manager 設定"
+apply_default "com.apple.WindowManager" "EnableTilingByEdgeDrag" "bool" "false" \
+    "画面端へのドラッグによるタイル提案を無効化(yabai との競合を回避)"
+apply_default "com.apple.WindowManager" "EnableTopTilingByEdgeDrag" "bool" "false" \
+    "メニューバーへのドラッグによるフルスクリーン化を無効化"
+
+echo ""
+
+# 設定を反映するために Finder / Dock を再起動
 echo_step "設定の反映"
 echo_info "Finder を再起動しています..."
 killall Finder 2>/dev/null || true
+echo_info "Dock を再起動しています..."
+launchctl kickstart -k "gui/$(id -u)/com.apple.Dock.agent" 2>/dev/null || true
 
 echo ""
 echo_info "macOS defaults 設定が完了しました！"
