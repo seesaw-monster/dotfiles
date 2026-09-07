@@ -31,19 +31,29 @@ workspace_picker = "prefix+shift+s"
 new_tab = "prefix+shift+n"
 new_workspace = "prefix+shift+c"
 
-# Move between windows(tabs): Ctrl-t J/K (tmux: next-window/previous-window)
-next_tab = "prefix+shift+j"
-previous_tab = "prefix+shift+k"
+# Move between windows(tabs): Ctrl-t H/L
+# (tmux used J/K here, but herdr stacks sessions vertically in the sidebar,
+# so j/k reads more naturally as session movement — swapped from tmux's layout)
+previous_tab = "prefix+shift+h"
+next_tab = "prefix+shift+l"
 
-# Move between sessions(workspaces): Ctrl-t H/L (tmux: switch-client -p/-n)
-previous_workspace = "prefix+shift+h"
-next_workspace = "prefix+shift+l"
+# Move between sessions(workspaces): Ctrl-t J/K
+# (tmux: switch-client -p/-n, originally bound to H/L before the swap above)
+next_workspace = "prefix+shift+j"
+previous_workspace = "prefix+shift+k"
 
 # Move between panes: Ctrl-t h/j/k/l (matches herdr defaults already)
 focus_pane_left = "prefix+h"
 focus_pane_down = "prefix+j"
 focus_pane_up = "prefix+k"
 focus_pane_right = "prefix+l"
+
+# Move between agents in the sidebar (no tmux equivalent — this walks the
+# agent_panel list across workspaces, unlike focus_pane_* which only moves
+# within the current workspace): Ctrl-t n/p, plus a direct jump by index.
+next_agent = "prefix+n"
+previous_agent = "prefix+p"
+focus_agent = "prefix+alt+1..9"
 
 # Split panes: Ctrl-t s = side-by-side (left/right), Ctrl-t v = stacked (top/bottom)
 # NOTE: verify these land the way you expect — herdr's vertical/horizontal
