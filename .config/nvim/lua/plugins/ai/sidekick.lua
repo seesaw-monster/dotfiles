@@ -9,6 +9,15 @@ return {
     },
     cli = {
       watch = true, -- AI CLI によるファイル変更を自動検知
+      tools = {
+        claude = {
+          -- グローバル設定 (~/.claude/settings.json) の "tui": "fullscreen" を
+          -- Neovim ターミナル内でだけ上書きする。fullscreen (altスクリーン) は
+          -- :terminal バッファのスクロールバックを無効化してしまうため。
+          -- --settings は設定優先順位で User 設定より上位なので確実に上書きできる。
+          cmd = { "claude", "--settings", '{"tui":"default"}' },
+        },
+      },
       win = {
         layout = "right", -- 右側にサイドパネル表示
         split = {
