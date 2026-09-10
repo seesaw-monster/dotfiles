@@ -51,9 +51,12 @@ focus_pane_right = "prefix+l"
 # Move between agents in the sidebar (no tmux equivalent — this walks the
 # agent_panel list across workspaces, unlike focus_pane_* which only moves
 # within the current workspace): Ctrl-t n/p, plus a direct jump by index.
+# Uses shift+digit rather than switch_tab's bare digit (Ctrl-t is already
+# used for tab jumps) — shift+digit borrows the slot switch_workspace would
+# use, which is unbound since workspace switching isn't done by number here.
 next_agent = "prefix+n"
 previous_agent = "prefix+p"
-focus_agent = "prefix+alt+1..9"
+focus_agent = "prefix+shift+1..9"
 
 # Split panes: Ctrl-t s = side-by-side (left/right), Ctrl-t v = stacked (top/bottom)
 # NOTE: verify these land the way you expect — herdr's vertical/horizontal
