@@ -1,0 +1,45 @@
+#!/bin/bash
+
+# light - macOS の外観モードをライトモードに切り替える
+
+set -e
+
+usage() {
+    cat <<'USAGE'
+使用方法:
+  light
+  light -h | --help
+
+説明:
+  macOS の外観モードをライトモードに切り替えます。
+  既にライトモードの場合は何もせず正常終了します。
+  各アプリのテーマ追従（WezTerm / herdr / Neovim）は各アプリ側の自動追従に任せます。
+
+例:
+  light
+USAGE
+}
+
+case "${1:-}" in
+    -h|--help)
+        usage
+        exit 0
+        ;;
+    "")
+        ;;
+    *)
+        echo "❌ エラー: 不明なオプションです: $1" >&2
+        echo "使用方法: light [-h | --help]" >&2
+        exit 1
+        ;;
+esac
+
+# 既にライトモードの場合は何もしない（冪等）
+if ! defaults read -g AppleInterfaceStyle 2>/dev/null | grep -qi "dark"; then
+    echo "☀️ 既にライトモードです"
+    exit 0
+fi
+
+osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to false'
+
+echo "☀️ ライトモードに切り替えました"
