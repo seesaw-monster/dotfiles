@@ -7,6 +7,18 @@ vim.keymap.set("n", "<leader>Y", '"+Y', { desc = "Yank line to clipboard" })
 vim.keymap.set({ "n", "v" }, "<leader>p", '"+p', { desc = "Paste from clipboard" })
 vim.keymap.set({ "n", "v" }, "<leader>P", '"+P', { desc = "Paste from clipboard (before)" })
 
+-- Copy current file's path relative to cwd to clipboard
+-- (<leader>y is already a terminal mapping, so it can't double as a prefix here)
+vim.keymap.set("n", "<leader>cp", function()
+    local path = vim.fn.expand("%:.")
+    if path == "" then
+        vim.notify("無名バッファのためパスをコピーできません", vim.log.levels.WARN)
+        return
+    end
+    vim.fn.setreg("+", path)
+    vim.notify("パスをコピーしました: " .. path, vim.log.levels.INFO)
+end, { desc = "Copy relative file path to clipboard" })
+
 -- Uppercase conversion in insert mode
 vim.keymap.set("i", "<C-u>",
     function()
