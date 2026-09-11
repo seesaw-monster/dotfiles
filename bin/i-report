@@ -36,10 +36,14 @@ $EDITOR "$TEMP_FILE"
 # エディタ終了後、一時ファイルの内容をクリップボードにコピー
 pbcopy < "$TEMP_FILE"
 
+# 前日の作業の続きなどに使えるよう、編集内容をテンプレートに保存
+cp "$TEMP_FILE" "$TEMPLATE_FILE"
+
 # 一時ファイルをクリーンアップ
 rm -f "$TEMP_FILE"
 
 echo "✅ 作業報告を生成してクリップボードにコピーしました"
 echo "📅 日付: $TODAY"
+echo "💾 編集内容をテンプレートに保存しました"
 echo ""
 echo "💡 ペーストして使用してください（Cmd+V）"
