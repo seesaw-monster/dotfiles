@@ -40,18 +40,81 @@ ENV_ASSIGNMENT = re.compile(r"^(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)+")
 BASH_RULE = re.compile(r"^Bash(?:\((.*)\))?$", re.DOTALL)
 
 
+def read_heredoc_start(command, i):
+    """Parse a heredoc opener (`<<`, `<<-`) at index i.
+
+    Returns (end_index, delimiter, strip_tabs), or None when this is not a
+    heredoc (here-string `<<<`, or no delimiter word follows).
+    """
+    n = len(command)
+    if command[i:i + 2] != "<<" or command[i + 2:i + 3] == "<":
+        return None
+    j = i + 2
+    strip_tabs = command[j:j + 1] == "-"
+    if strip_tabs:
+        j += 1
+    while j < n and command[j] in " \t":
+        j += 1
+    if j >= n:
+        return None
+    if command[j] in ("'", '"'):
+        end = command.find(command[j], j + 1)
+        if end == -1:
+            return None
+        return end + 1, command[j + 1:end], strip_tabs
+    if command[j] == "\\":
+        j += 1
+    word_start = j
+    while j < n and not command[j].isspace() and command[j] not in ";&|<>()":
+        j += 1
+    if j == word_start:
+        return None
+    return j, command[word_start:j], strip_tabs
+
+
+def heredoc_body_end(command, newline_index, pending):
+    """Return the index just after the last pending heredoc's terminator line.
+
+    `newline_index` is the newline that ends the line holding the openers. The
+    returned index points at the newline after the final terminator (or the end
+    of the string), so the caller resumes normal parsing from there.
+    """
+    n = len(command)
+    pos = newline_index + 1
+    end = newline_index
+    for delimiter, strip_tabs in pending:
+        found = False
+        while pos <= n:
+            line_end = command.find("\n", pos)
+            if line_end == -1:
+                line_end = n
+            line = command[pos:line_end]
+            if (line.lstrip("\t") if strip_tabs else line) == delimiter:
+                found = True
+                end = line_end
+                pos = line_end + 1
+                break
+            if line_end == n:
+                break
+            pos = line_end + 1
+        if not found:
+            return n
+    return end
+
+
 def split_command(command):
     """Split on top-level shell operators.
 
     Returns a list of (kind, text) where kind is "cmd" or "op". Joining all
-    texts reproduces the input. Quotes, $(...), (...) and backticks are kept
-    inside a single "cmd" segment.
+    texts reproduces the input. Quotes, $(...), (...), backticks and heredoc
+    bodies are kept inside a single "cmd" segment.
     """
     segments = []
     buf = []
     quote = None
     depth = 0
     backtick = False
+    pending_heredocs = []
     i = 0
     n = len(command)
 
@@ -81,6 +144,22 @@ def split_command(command):
             backtick = not backtick
             buf.append(ch)
             i += 1
+            continue
+        if ch == "<":
+            opener = read_heredoc_start(command, i)
+            if opener:
+                end, delimiter, strip_tabs = opener
+                buf.append(command[i:end])
+                pending_heredocs.append((delimiter, strip_tabs))
+                i = end
+                continue
+        if ch == "\n" and pending_heredocs:
+            # The body starts on the next line and may contain quotes,
+            # operators and parentheses that must not be interpreted.
+            end = heredoc_body_end(command, i, pending_heredocs)
+            pending_heredocs = []
+            buf.append(command[i:end])
+            i = end
             continue
         if ch == "(":
             depth += 1
