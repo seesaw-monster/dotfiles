@@ -12,13 +12,11 @@ taikin() {
 
   # 入力が HH:MM の形式か確認
   if [[ "$1" =~ ^([01]?[0-9]|2[0-3]):[0-5][0-9]$ ]]; then
-    # 現在の日付と入力された時刻を使って日時を構築し、8時間30分遅らせる
-    result=$(date -d "$1 today +8 hours +30 minutes" +"%H:%M" 2>/dev/null)
-    if [[ $? -ne 0 ]]; then
-      echo "無効な時刻です: $1"
-      return 1
-    fi
-    echo "$result"
+    # macOS の BSD date は -d を持たないため、分単位の算術で 8時間30分を加算する
+    # 10# を付けて "09" などを8進数として解釈されるのを防ぐ
+    local h=${1%%:*} m=${1##*:}
+    local total=$(( (10#$h * 60 + 10#$m + 8 * 60 + 30) % (24 * 60) ))
+    printf "%02d:%02d\n" $(( total / 60 )) $(( total % 60 ))
   else
     echo "時刻は HH:MM の形式で入力してください"
     return 1
