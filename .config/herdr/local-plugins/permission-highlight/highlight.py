@@ -236,15 +236,27 @@ def run_hook():
             pass
 
 
+# C0/C1 control characters other than tab and newline. The command text is
+# untrusted (it comes from the agent), so it must never reach the terminal as
+# live escape sequences: that would let it clear or overwrite what the user is
+# about to approve.
+CONTROL_CHARS = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
+
+
+def make_visible(text):
+    return CONTROL_CHARS.sub(lambda m: f"\\x{ord(m.group()):02x}", text)
+
+
 def render(segments):
     reset = "\x1b[0m"
     lines = ["\x1b[1m許可待ちのコマンド\x1b[0m  (\x1b[1;97;41m 赤 \x1b[0m が確認対象)", ""]
     parts = []
     for seg in segments:
+        text = make_visible(seg["text"])
         if seg["blocked"]:
-            parts.append(f"\x1b[1;97;41m{seg['text']}{reset}")
+            parts.append(f"\x1b[1;97;41m{text}{reset}")
         else:
-            parts.append(f"\x1b[2m{seg['text']}{reset}")
+            parts.append(f"\x1b[2m{text}{reset}")
     lines.append("".join(parts).replace("\n", "\r\n"))
     return "\r\n".join(lines)
 
