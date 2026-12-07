@@ -111,6 +111,11 @@ docs/template/i-report.md
 .config/codex/plugins/
 .config/codex/process_manager/
 .config/codex/session_index.jsonl
+.config/codex/*.lock
+.config/codex/.sqlite-maintenance.lock
+.config/codex/app-server-control/
+.config/codex/app-server-daemon/
+.config/codex/tui-thread-reference-capabilities/
 
 # ============================================
 # Claude Code
@@ -149,7 +154,17 @@ docs/template/i-report.md
 
 # Claude Code 組織ポリシー・リモート設定（アカウント固有・自動生成）
 .config/claude/policy-limits.json
+.config/claude/policy-limits.json.*
 .config/claude/remote-settings.json
+.config/claude/remote-settings.json.*
+
+# Claude Code プラグイン・スキルの同期キャッシュ（自動生成）
+.config/claude/gh-pr-status-cache.json
+.config/claude/plugins/plugin-directory-cache-v2.json
+.config/claude/plugins/store/
+.config/claude/plugins/synced/
+.config/claude/skills/synced/
+.config/claude/skills/.trash/
 
 # 外部ディレクトリへのシンボリックリンク（herdr等が管理する共有 skill ストアを参照するもの）
 .config/claude/skills/terminal-browser
