@@ -1,7 +1,7 @@
 ---
 description: Polish a GitHub Issue until it is detailed enough to implement from the issue body alone — investigates the codebase, fills in missing details, and rewrites the issue.
-allowed-tools: Bash(gh issue view:*), Bash(gh issue edit:*), Bash(gh label list:*), Bash(git status:*), Bash(git diff:*), Bash(git stash:*), Bash(git checkout:*), Read, Grep, Glob, Agent, AskUserQuestion
-argument-hint: <issue-number>
+allowed-tools: Bash(gh issue view:*), Bash(gh issue list:*), Bash(git branch --show-current:*), Bash(git log:*), Bash(gh issue edit:*), Bash(gh label list:*), Bash(git status:*), Bash(git diff:*), Bash(git stash:*), Bash(git checkout:*), Read, Grep, Glob, Agent, AskUserQuestion
+argument-hint: [issue-number]
 ---
 
 # /polish-issue — Polish a GitHub Issue into a self-sufficient implementation guide
@@ -12,17 +12,28 @@ Rewrite the given Issue so that someone (human or AI) can implement the fix from
 
 <instructions>
 
-## Step 0: Validate argument
+## Step 0: Resolve the issue number
 
-Confirm `$ARGUMENTS` is a positive integer (an issue number).
+Let `ISSUE` be the issue number used in every later step.
 
-If empty or not a number:
-Tell the user in Japanese: 「Issue番号を指定してください。例: `/polish-issue 123`」and **stop**.
+1. If `$ARGUMENTS` is a positive integer (a leading `#` is allowed — strip it), set `ISSUE` to it and go to Step 1.
+2. Otherwise (empty or not a number), **do not stop**. Infer candidate issue numbers from context, in this priority order:
+   1. **Conversation context** — issue numbers (`#123`, issue URLs) mentioned earlier in this conversation, especially the most recent ones or ones just created (e.g. by `/create-issue`).
+   2. **Current branch name** — `git branch --show-current` (e.g. `feature/123-foo`, `fix-123`, `issue-123`).
+   3. **Recent commit messages** — `git log -10 --format=%s` (e.g. `(#123)`, `refs #123`, `closes #123`).
+   4. **Open issues** — if nothing above yields a candidate, `gh issue list --state open --limit 5 --json number,title` and offer the most recently updated ones.
+3. Confirm with the user via `AskUserQuestion` (in Japanese):
+   - Question: 「Issue番号が指定されていないため、コンテキストから推測しました。どのIssueを磨き上げますか？」
+   - Options: up to 3 best candidates, most likely first (mark the top one `(推奨)`), each labeled `#<number> <title>` with the source of the guess in the description (e.g. 「ブランチ名から推測」). Obtain titles with `gh issue view <n> --json title -q .title`.
+   - The automatic "Other" choice lets the user type a different number.
+4. If no candidate can be inferred at all, ask the user in Japanese for the number (「Issue番号を教えてください。例: `123`」) via `AskUserQuestion` with free-text "Other" input. Only stop if the user declines to provide one.
+
+Set `ISSUE` to the confirmed number. Never proceed with an unconfirmed guess.
 
 ## Step 1: Fetch issue data
 
 ```bash
-gh issue view $ARGUMENTS --json number,title,body,state,labels,assignees,milestone,comments,url,createdAt,updatedAt
+gh issue view $ISSUE --json number,title,body,state,labels,assignees,milestone,comments,url,createdAt,updatedAt
 ```
 
 If the issue can't be fetched, report the error to the user in Japanese and **stop**.
@@ -126,7 +137,7 @@ Ask: 「このIssueを更新しますか？ (yes / edit / cancel)」
 ## Step 8: Apply the update
 
 ```bash
-gh issue edit $ARGUMENTS \
+gh issue edit $ISSUE \
   --title "<title>" \
   --body "$(cat <<'EOF'
 <body>
