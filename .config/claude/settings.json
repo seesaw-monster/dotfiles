@@ -100,6 +100,18 @@
           }
         ]
       }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/.config/herdr/local-plugins/permission-highlight/highlight.py\" hook",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   },
   "statusLine": {

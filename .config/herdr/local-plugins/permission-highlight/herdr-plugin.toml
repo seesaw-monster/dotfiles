@@ -1,0 +1,16 @@
+id = "local.permission-highlight"
+name = "Permission Highlight"
+version = "0.1.0"
+min_herdr_version = "0.9.0"
+description = "Show which part of a compound Bash command is waiting for permission"
+platforms = ["macos", "linux"]
+
+# Opened by the Claude Code PermissionRequest hook (`highlight.py hook`).
+# The hook passes the analysed command through PERMISSION_HIGHLIGHT_FILE.
+[[panes]]
+id = "viewer"
+title = "Permission"
+placement = "popup"
+width = "80%"
+height = 14
+command = ["python3", "highlight.py", "view"]
