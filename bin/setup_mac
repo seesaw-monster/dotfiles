@@ -182,6 +182,9 @@ echo_info "Herdr設定をインストール中..."
 mkdir -p "$HOME/.config/herdr"
 create_symlink "$DOTFILES_DIR/.config/herdr/config.toml" "$HOME/.config/herdr/config.toml"
 create_symlink "$DOTFILES_DIR/.config/herdr/scripts" "$HOME/.config/herdr/scripts"
+# 自作プラグイン (herdr管理の plugins/ とは別ディレクトリに置き、link で登録する)
+create_symlink "$DOTFILES_DIR/.config/herdr/local-plugins" "$HOME/.config/herdr/local-plugins"
+herdr plugin link "$HOME/.config/herdr/local-plugins/permission-highlight" || true
 
 # Herdr テーマ自動追従 (LaunchAgent)
 # 絶対パスが必要なプロパティリストのため、リポジトリでは追跡せずここで都度生成する

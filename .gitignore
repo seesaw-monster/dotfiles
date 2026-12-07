@@ -179,6 +179,9 @@ docs/template/i-report.md
 .config/codex/herdr-agent-state.sh
 .config/opencode/plugins/herdr-agent-state.js
 
+# 自作 herdr プラグイン（Python）の実行時生成物
+.config/herdr/local-plugins/**/__pycache__/
+
 # ============================================
 # npx skills（外部スキルの自動ダウンロードキャッシュ）
 # ============================================

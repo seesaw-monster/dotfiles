@@ -110,6 +110,20 @@ herdr integration install codex
 herdr integration install opencode
 ```
 
+### permission-highlight（権限待ちコマンドの強調）
+
+`.config/herdr/local-plugins/permission-highlight` は自作の herdr プラグインです。Claude Code が `&&` や `;` でつながった複合コマンドの権限確認を出したとき、どの部分が確認対象かをポップアップで色付け（赤）して表示します。
+
+- Claude Code の `PermissionRequest` hook（`.config/claude/settings.json`）から `highlight.py hook` が呼ばれ、`herdr plugin pane open` でポップアップを開きます。
+- 判定は `settings.json` の `allow` / `ask` ルールとの簡易照合です（前方一致・ワイルドカード、読み取り専用コマンドの短いリスト）。Claude Code 本体の判定とは完全一致せず、`$(...)` の中身は対象外です。
+- 一部だけが確認対象の複合コマンドのときだけ表示します。単一コマンドや全部が対象の場合は何も表示しません。
+- ポップアップは操作を奪うため、任意のキーか 30 秒で閉じます。閉じた後に Claude 側で承認してください。
+- `./bin/setup_mac` が `~/.config/herdr/local-plugins` へのリンクと `herdr plugin link` を行います。手動で登録する場合は以下です：
+
+```bash
+herdr plugin link ~/.config/herdr/local-plugins/permission-highlight
+```
+
 ## 🛠️ ユーティリティスクリプト
 
 ### i-report.sh - 業務用作業報告自動生成
