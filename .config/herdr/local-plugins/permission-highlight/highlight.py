@@ -57,19 +57,30 @@ def read_heredoc_start(command, i):
         j += 1
     if j >= n:
         return None
-    if command[j] in ("'", '"'):
-        end = command.find(command[j], j + 1)
-        if end == -1:
-            return None
-        return end + 1, command[j + 1:end], strip_tabs
-    if command[j] == "\\":
+    # Read the whole word like bash does: quotes and backslashes only affect
+    # expansion, so they are dropped from the delimiter (E"O"F -> EOF).
+    word = []
+    quote = None
+    while j < n:
+        c = command[j]
+        if quote:
+            if c == quote:
+                quote = None
+            else:
+                word.append(c)
+        elif c in ("'", '"'):
+            quote = c
+        elif c == "\\" and j + 1 < n:
+            j += 1
+            word.append(command[j])
+        elif c.isspace() or c in ";&|<>()":
+            break
+        else:
+            word.append(c)
         j += 1
-    word_start = j
-    while j < n and not command[j].isspace() and command[j] not in ";&|<>()":
-        j += 1
-    if j == word_start:
+    if quote or not word:
         return None
-    return j, command[word_start:j], strip_tabs
+    return j, "".join(word), strip_tabs
 
 
 def heredoc_body_end(command, newline_index, pending):
@@ -78,6 +89,10 @@ def heredoc_body_end(command, newline_index, pending):
     `newline_index` is the newline that ends the line holding the openers. The
     returned index points at the newline after the final terminator (or the end
     of the string), so the caller resumes normal parsing from there.
+
+    Returns None when a terminator is missing. Bash would take the rest of the
+    input as the body, but the popup fails closed instead: the caller keeps
+    splitting normally so nothing is hidden inside an assumed heredoc body.
     """
     n = len(command)
     pos = newline_index + 1
@@ -98,7 +113,7 @@ def heredoc_body_end(command, newline_index, pending):
                 break
             pos = line_end + 1
         if not found:
-            return n
+            return None
     return end
 
 
@@ -115,6 +130,8 @@ def split_command(command):
     depth = 0
     backtick = False
     pending_heredocs = []
+    arith = []  # one flag per open paren: True inside $((...)) / ((...))
+    last_open = -2
     i = 0
     n = len(command)
 
@@ -145,7 +162,8 @@ def split_command(command):
             buf.append(ch)
             i += 1
             continue
-        if ch == "<":
+        # `<<` is a shift operator inside $((...)) and ((...)), not a heredoc.
+        if ch == "<" and not any(arith):
             opener = read_heredoc_start(command, i)
             if opener:
                 end, delimiter, strip_tabs = opener
@@ -158,13 +176,22 @@ def split_command(command):
             # operators and parentheses that must not be interpreted.
             end = heredoc_body_end(command, i, pending_heredocs)
             pending_heredocs = []
-            buf.append(command[i:end])
-            i = end
-            continue
+            if end is not None:
+                buf.append(command[i:end])
+                i = end
+                continue
         if ch == "(":
+            # The second "(" of "((" marks both parens as arithmetic.
+            if i > 0 and last_open == i - 1 and arith:
+                arith[-1] = True
+                arith.append(True)
+            else:
+                arith.append(False)
+            last_open = i
             depth += 1
         elif ch == ")" and depth > 0:
             depth -= 1
+            arith.pop()
         if depth > 0 or backtick:
             buf.append(ch)
             i += 1
