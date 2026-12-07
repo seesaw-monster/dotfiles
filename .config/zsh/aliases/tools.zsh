@@ -22,3 +22,5 @@ alias lzd='lazydocker'
 alias mr='mise run'
 # wthrr
 alias weather='wthrr -f d,t'
+# xlsx -> csv (uv で一時環境から実行)
+alias x2c='uvx xlsx2csv'
