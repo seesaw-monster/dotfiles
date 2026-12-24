@@ -99,6 +99,9 @@ docs/template/i-report.md
 .config/codex/*.sqlite-shm
 .config/codex/*.sqlite-wal
 
+# Codex スラッシュコマンド使用履歴（自動生成）
+.config/codex/slash_command_usage.json
+
 # Codex スキルシステム（自動インストール・管理）
 .config/codex/skills/
 
@@ -168,6 +171,13 @@ docs/template/i-report.md
 
 # 外部ディレクトリへのシンボリックリンク（herdr等が管理する共有 skill ストアを参照するもの）
 .config/claude/skills/terminal-browser
+
+# `rex skill setup` が生成するスタブ（`rex skill remove` で削除可能・再実行で復元できる）
+.config/claude/skills/rex/
+
+# Claude Code ランタイム状態（hook の判定キャッシュ・rm ガード用の一時シム）
+.config/claude/state/
+.config/claude/rm-guard/
 
 # ============================================
 # herdr 連携フック（claude/codex/opencode 共通）
