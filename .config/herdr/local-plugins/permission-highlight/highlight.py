@@ -3,12 +3,18 @@
 
 Subcommands:
   hook  Claude Code PermissionRequest hook. Reads the hook JSON from stdin,
-        finds the sub-commands that are not covered by an allow rule and opens
-        the herdr popup pane when that actually helps (some, but not all, of
-        the sub-commands are blocked). Never prints anything and always exits 0,
-        so Claude Code falls back to its normal permission prompt.
+        finds the sub-commands that are not covered by an allow rule and shows
+        the herdr popup when that actually helps (some, but not all, of the
+        sub-commands are blocked). When the Claude pane is not the one being
+        looked at, a detached `watch` process waits until it gets focus.
+        Never prints anything and always exits 0, so Claude Code falls back
+        to its normal permission prompt.
+  watch Detached helper started by `hook`. Opens the popup once the Claude
+        pane is focused, and gives up when the dialog goes away.
   view  Popup pane entrypoint. Renders the analysed command with the blocked
-        parts coloured, then closes on any key or after a timeout.
+        parts coloured. y / n / a answer Claude's permission dialog (by
+        sending the matching number key to the Claude pane); x closes the
+        popup and every other key is ignored.
 
 The permission check is a deliberately simple approximation of Claude Code's own
 logic (prefix / glob matching of Bash(...) rules plus a short read-only list).
@@ -18,15 +24,37 @@ import json
 import os
 import re
 import select
+import shutil
 import subprocess
 import sys
 import tempfile
 import time
+import unicodedata
 from pathlib import Path
 
 PLUGIN_ID = "local.permission-highlight"
 ENTRYPOINT = "viewer"
-VIEW_TIMEOUT_SECONDS = 30
+
+
+def _read_timeout():
+    """Auto-close timeout in seconds from PERMISSION_HIGHLIGHT_TIMEOUT.
+
+    Unset, empty, invalid or <= 0 means no timeout (wait for a key press).
+    """
+    raw = os.environ.get("PERMISSION_HIGHLIGHT_TIMEOUT", "").strip()
+    try:
+        value = float(raw)
+    except ValueError:
+        return None
+    return value if value > 0 else None
+
+
+VIEW_TIMEOUT_SECONDS = _read_timeout()
+
+POLL_INTERVAL = 0.5
+WATCH_TIMEOUT_SECONDS = 600
+DIALOG_GONE_GRACE = 3.0  # dialog must be missing this long before giving up
+OPTION_LINE = re.compile(r"^\s*([❯>])?\s*(\d+)\.\s+(.+?)\s*$")
 
 # Commands Claude Code runs without asking (approximation, read-only).
 READ_ONLY_COMMANDS = {
@@ -315,31 +343,164 @@ def run_hook():
     if not worth_showing(segments):
         return
 
-    herdr = os.environ.get("HERDR_BIN_PATH") or "herdr"
+    pane_id = os.environ.get("HERDR_PANE_ID") or ""
     fd, path = tempfile.mkstemp(prefix="permission-highlight-", suffix=".json")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            json.dump({"segments": segments}, handle, ensure_ascii=False)
-        subprocess.run(
-            [
-                herdr, "plugin", "pane", "open",
-                "--plugin", PLUGIN_ID,
-                "--entrypoint", ENTRYPOINT,
-                "--placement", "popup",
-                "--env", f"PERMISSION_HIGHLIGHT_FILE={path}",
-            ],
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            timeout=3,
-            check=True,
-        )
+            json.dump({"segments": segments, "pane_id": pane_id}, handle, ensure_ascii=False)
+        # Only an explicit "not focused" defers the popup; when the focus
+        # state is unknown, showing it right away is the safer default.
+        if pane_focused(pane_id) is False:
+            subprocess.Popen(
+                [sys.executable, os.path.abspath(__file__), "watch", path],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+        elif not open_popup(path):
+            raise RuntimeError("popup failed")
     except Exception:
         # The viewer removes the file itself once it has opened.
         try:
             os.unlink(path)
         except OSError:
             pass
+
+
+def herdr_run(*args):
+    """Run a herdr CLI command and return stdout, or None on any failure."""
+    try:
+        return subprocess.run(
+            [os.environ.get("HERDR_BIN_PATH") or "herdr", *args],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=3,
+            check=True,
+        ).stdout
+    except Exception:
+        return None
+
+
+def pane_focused(pane_id):
+    """True / False, or None when the pane or its state cannot be read."""
+    if not pane_id:
+        return None
+    out = herdr_run("pane", "get", pane_id)
+    try:
+        return bool(json.loads(out)["result"]["pane"]["focused"])
+    except Exception:
+        return None
+
+
+def read_dialog(pane_id):
+    """Visible text of the Claude pane, or None when it cannot be read."""
+    if not pane_id:
+        return None
+    return herdr_run("pane", "read", pane_id, "--source", "visible", "--format", "text")
+
+
+def parse_options(text):
+    """Find Claude's permission dialog in the pane text.
+
+    Returns {"yes": n, "always": n, "no": n, "selected": n} (keys present only
+    when found), or None when the last numbered list on screen does not look
+    like a permission dialog. Option numbers are read from the screen rather
+    than assumed, because the list changes with the command being approved.
+    """
+    if not text:
+        return None
+    groups, last_index = [], -2
+    for index, line in enumerate(text.splitlines()):
+        match = OPTION_LINE.match(line)
+        if not match:
+            continue
+        marker, number, label = match.group(1), int(match.group(2)), match.group(3)
+        if number == 1 or index != last_index + 1 or not groups:
+            groups.append([])
+        groups[-1].append((number, label, bool(marker)))
+        last_index = index
+    if not groups:
+        return None
+    options = {}
+    for number, label, selected in groups[-1]:
+        lowered = label.lower()
+        if lowered.startswith("no"):
+            options.setdefault("no", number)
+        elif lowered == "yes":
+            options.setdefault("yes", number)
+        elif lowered.startswith("yes,"):
+            options.setdefault("always", number)
+        if selected:
+            options["selected"] = number
+    return options if "yes" in options and "no" in options else None
+
+
+def open_popup(path):
+    env_args = ["--env", f"PERMISSION_HIGHLIGHT_FILE={path}"]
+    timeout_value = os.environ.get("PERMISSION_HIGHLIGHT_TIMEOUT")
+    if timeout_value:
+        env_args += ["--env", f"PERMISSION_HIGHLIGHT_TIMEOUT={timeout_value}"]
+    return herdr_run(
+        "plugin", "pane", "open",
+        "--plugin", PLUGIN_ID,
+        "--entrypoint", ENTRYPOINT,
+        "--placement", "popup",
+        *env_args,
+    ) is not None
+
+
+def run_watch():
+    """Wait until the Claude pane is focused, then open the popup."""
+    if len(sys.argv) < 3:
+        return
+    path = sys.argv[2]
+    opened = False
+    pid_file = None
+    try:
+        with open(path, encoding="utf-8") as handle:
+            pane_id = json.load(handle).get("pane_id") or ""
+        if not pane_id:
+            return
+        # A newer request for the same pane replaces this watcher.
+        safe = re.sub(r"[^A-Za-z0-9_-]", "_", pane_id)
+        pid_file = Path(tempfile.gettempdir()) / f"permission-highlight-{safe}.pid"
+        mine = str(os.getpid())
+        pid_file.write_text(mine)
+        deadline = time.monotonic() + WATCH_TIMEOUT_SECONDS
+        gone_since = None
+        while time.monotonic() < deadline:
+            try:
+                if pid_file.read_text() != mine:
+                    return
+            except OSError:
+                return
+            text = read_dialog(pane_id)
+            present = parse_options(text) is not None
+            if text is not None:
+                if present:
+                    gone_since = None
+                else:
+                    gone_since = gone_since or time.monotonic()
+                    if time.monotonic() - gone_since >= DIALOG_GONE_GRACE:
+                        return
+            if present and pane_focused(pane_id) is True:
+                opened = open_popup(path)
+                return
+            time.sleep(POLL_INTERVAL)
+    finally:
+        if not opened:
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
+        if pid_file is not None:
+            try:
+                if pid_file.read_text() == str(os.getpid()):
+                    pid_file.unlink()
+            except OSError:
+                pass
 
 
 # C0/C1 control characters other than tab and newline. The command text is
@@ -353,38 +514,164 @@ def make_visible(text):
     return CONTROL_CHARS.sub(lambda m: f"\\x{ord(m.group()):02x}", text)
 
 
-def render(segments):
+# Cycled per command segment. Every style sets both foreground and background
+# (256-colour codes), so legibility never depends on the terminal theme:
+# a deep fill with white text marks a blocked command, a pale fill of the
+# same hue with black text marks the others.
+COMMAND_COLORS = [
+    (25, 153),   # blue
+    (130, 223),  # orange
+    (90, 225),   # purple
+    (28, 157),   # green
+    (30, 159),   # teal
+    (124, 217),  # red
+]
+DEEP_STYLE = "\x1b[1;38;5;231;48;5;{}m"
+PALE_STYLE = "\x1b[38;5;16;48;5;{}m"
+MUTED = "\x1b[38;5;244m"  # operators and hints: grey reads on light and dark
+
+RESERVED_ROWS = 7  # title, blank, hint, margins
+HEAD_LINES = 3
+TAIL_LINES = 2
+
+
+def visual_width(text):
+    return sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in text)
+
+
+def visual_rows(line, columns):
+    return max(1, -(-visual_width(line) // columns))
+
+
+def collapse_lines(lines, allowed, columns):
+    """Keep the head and tail of a long segment and elide the middle.
+
+    The first line (the command itself) is always kept, so the user can see
+    what is being approved even when a heredoc body is very long.
+    """
+    if sum(visual_rows(line, columns) for line in lines) <= allowed:
+        return lines
+    if len(lines) <= HEAD_LINES + TAIL_LINES + 1:
+        return lines
+    omitted = len(lines) - HEAD_LINES - TAIL_LINES
+    return lines[:HEAD_LINES] + [f"... ({omitted} 行省略)"] + lines[-TAIL_LINES:]
+
+
+def style_lines(lines, style):
+    """Colour each line separately.
+
+    The style is closed before every line break. Leaving it open makes the
+    terminal fill the rest of each line (and any line created by scrolling)
+    with the background colour.
+    """
     reset = "\x1b[0m"
-    lines = ["\x1b[1m許可待ちのコマンド\x1b[0m  (\x1b[1;97;41m 赤 \x1b[0m が確認対象)", ""]
+    return "\r\n".join(f"{style}{line}{reset}" if line else "" for line in lines)
+
+
+def render(segments):
+    size = shutil.get_terminal_size((80, 24))
+    columns, rows = max(size.columns, 20), size.lines
+    budget = max(rows - RESERVED_ROWS, 4)
+    command_count = max(sum(1 for s in segments if s["kind"] == "cmd"), 1)
+    allowed = max(budget // command_count, HEAD_LINES + TAIL_LINES + 1)
+
+    lines = [
+        "\x1b[1m許可待ちのコマンド\x1b[0m  ("
+        + DEEP_STYLE.format(25) + " 濃い背景 \x1b[0m が確認対象)",
+        "",
+    ]
     parts = []
+    command_index = 0
     for seg in segments:
         text = make_visible(seg["text"])
-        if seg["blocked"]:
-            parts.append(f"\x1b[1;97;41m{text}{reset}")
+        if seg["kind"] == "cmd":
+            text_lines = collapse_lines(text.split("\n"), allowed, columns)
+            # Each command keeps its own colour so neighbours are never
+            # mistaken for one another; a filled background marks the blocked
+            # ones, so the colour itself carries no permission meaning.
+            deep, pale = COMMAND_COLORS[command_index % len(COMMAND_COLORS)]
+            command_index += 1
+            style = (DEEP_STYLE if seg["blocked"] else PALE_STYLE).format(
+                deep if seg["blocked"] else pale
+            )
         else:
-            parts.append(f"\x1b[2m{text}{reset}")
-    lines.append("".join(parts).replace("\n", "\r\n"))
+            text_lines = text.split("\n")
+            style = MUTED
+        parts.append(style_lines(text_lines, style))
+    lines.append("".join(parts))
     return "\r\n".join(lines)
 
 
-def wait_for_key():
+CHOICE_KEYS = {"y": "yes", "n": "no", "a": "always"}
+CLOSE_KEY = "x"
+
+
+def wait_for_key(pane_id, choices):
+    """Wait for a key. Returns "yes" / "no" / "always", or None to just close.
+
+    Only a single y / n / a press that maps to a detected dialog option counts
+    as an answer, and only x closes. Every other key is ignored so a stray
+    press can neither answer the dialog nor dismiss the popup. Also returns
+    None when the dialog disappears, e.g. it was answered in the Claude pane
+    directly, or when the optional timeout expires.
+    """
     try:
         import termios
         import tty
     except ImportError:
-        time.sleep(VIEW_TIMEOUT_SECONDS)
-        return
+        if VIEW_TIMEOUT_SECONDS:
+            time.sleep(VIEW_TIMEOUT_SECONDS)
+        return None
     fd = sys.stdin.fileno()
     try:
         saved = termios.tcgetattr(fd)
     except termios.error:
-        time.sleep(VIEW_TIMEOUT_SECONDS)
-        return
+        if VIEW_TIMEOUT_SECONDS:
+            time.sleep(VIEW_TIMEOUT_SECONDS)
+        return None
+    deadline = time.monotonic() + VIEW_TIMEOUT_SECONDS if VIEW_TIMEOUT_SECONDS else None
+    gone_since = None
     try:
         tty.setcbreak(fd)
-        select.select([fd], [], [], VIEW_TIMEOUT_SECONDS)
+        while deadline is None or time.monotonic() < deadline:
+            if select.select([fd], [], [], POLL_INTERVAL)[0]:
+                data = os.read(fd, 32)
+                key = data.decode("utf-8", "ignore").lower() if len(data) == 1 else ""
+                if key == CLOSE_KEY:
+                    return None
+                if CHOICE_KEYS.get(key) in choices:
+                    return CHOICE_KEYS[key]
+                continue  # every other key (Esc, arrows, ...) is ignored
+            text = read_dialog(pane_id)
+            if text is None or parse_options(text) is not None:
+                gone_since = None
+            else:
+                gone_since = gone_since or time.monotonic()
+                if time.monotonic() - gone_since >= DIALOG_GONE_GRACE:
+                    return None
     finally:
         termios.tcsetattr(fd, termios.TCSADRAIN, saved)
+    return None
+
+
+def answer(pane_id, choice):
+    """Send the number key for `choice` to the Claude pane.
+
+    The dialog is read again just before sending, so a stale popup can never
+    press a key into whatever the pane shows by now. If a number key only moves
+    the cursor in this dialog version, Enter confirms it.
+    """
+    options = parse_options(read_dialog(pane_id))
+    number = options.get(choice) if options else None
+    if number is None:
+        return False
+    if herdr_run("pane", "send-keys", pane_id, str(number)) is None:
+        return False
+    time.sleep(0.4)
+    after = parse_options(read_dialog(pane_id))
+    if after and after.get("selected") == number:
+        herdr_run("pane", "send-keys", pane_id, "enter")
+    return True
 
 
 def run_view():
@@ -393,7 +680,8 @@ def run_view():
         return
     try:
         with open(path, encoding="utf-8") as handle:
-            segments = json.load(handle)["segments"]
+            payload = json.load(handle)
+        segments = payload["segments"]
     except Exception:
         return
     finally:
@@ -401,23 +689,39 @@ def run_view():
             os.unlink(path)
         except OSError:
             pass
+    pane_id = payload.get("pane_id") or ""
+    options = parse_options(read_dialog(pane_id))
+    choices = {c for c in ("yes", "no", "always") if options and c in options}
+
     sys.stdout.write(render(segments))
-    sys.stdout.write(
-        f"\r\n\r\n\x1b[2m任意のキーで閉じる ({VIEW_TIMEOUT_SECONDS}秒で自動終了)"
-        "。閉じた後に Claude 側で承認してください。\x1b[0m\r\n"
-    )
+    labels = [("y", "yes", "許可"), ("n", "no", "拒否"), ("a", "always", "常に許可")]
+    keys = "  ".join(f"[{k}] {text}" for k, name, text in labels if name in choices)
+    if keys:
+        hint = f"{keys}  [x] 閉じる"
+    else:
+        hint = "[x] 閉じる。閉じた後に Claude 側で承認してください"
+    if VIEW_TIMEOUT_SECONDS:
+        hint += f" ({VIEW_TIMEOUT_SECONDS:g}秒で自動終了)"
+    sys.stdout.write(f"\r\n\r\n{MUTED}{hint}\x1b[0m\r\n")
     sys.stdout.flush()
-    wait_for_key()
+
+    choice = wait_for_key(pane_id, choices)
+    if choice and not answer(pane_id, choice):
+        sys.stdout.write("\r\n\x1b[1;31m選択肢を検出できなかったため送信しませんでした\x1b[0m\r\n")
+        sys.stdout.flush()
+        time.sleep(2)
 
 
 def main():
     action = sys.argv[1] if len(sys.argv) > 1 else ""
     if action == "hook":
         run_hook()
+    elif action == "watch":
+        run_watch()
     elif action == "view":
         run_view()
     else:
-        sys.stderr.write("usage: highlight.py <hook|view>\n")
+        sys.stderr.write("usage: highlight.py <hook|watch|view>\n")
         return 2
     return 0
 
