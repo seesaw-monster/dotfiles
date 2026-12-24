@@ -126,6 +126,17 @@ herdr integration install opencode
 herdr plugin link ~/.config/herdr/local-plugins/permission-highlight
 ```
 
+## 🤖 Claude Code hooks
+
+### auto-mode-commands（Auto mode の実行コマンド一覧）
+
+`.config/claude/hooks/auto-mode-commands.py` は、Auto mode で実行された Bash コマンドをターン終了時に一覧表示する hook です。`deny` / `ask` に追加したいコマンドを見つけやすくします。
+
+- `PostToolUse`（matcher: `Bash`）の `log` が、`permission_mode` が `auto` のときだけコマンドを `~/.local/state/claude-auto-commands/<session_id>.jsonl`（ディレクトリ 0700・ファイル 0600）に追記します。
+- `Stop` の `report` が、`&&` や `;` で分割して先頭トークン単位（`git push` のような `git`/`gh` 等はサブコマンドまで）で頻度順に集計し、`systemMessage` として表示します。表示後にログは削除されます。
+- `settings.json` の `allow` ルールにマッチしないコマンドには `⚠` が付きます。読み取り専用の短いリスト（`ls` `cat` 等）と `$(...)` の中身は対象外です。
+- 表示のみで、`settings.json` の自動編集は行いません。常に exit 0 で終了し、Claude Code の動作を妨げません。
+
 ## 🛠️ ユーティリティスクリプト
 
 ### i-report.sh - 業務用作業報告自動生成
