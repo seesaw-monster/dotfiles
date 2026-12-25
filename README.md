@@ -112,13 +112,14 @@ herdr integration install opencode
 
 ### permission-highlight（権限待ちコマンドの強調）
 
-`.config/herdr/local-plugins/permission-highlight` は自作の herdr プラグインです。Claude Code が `&&` や `;` でつながった複合コマンドの権限確認を出したとき、どの部分が確認対象かをポップアップで表示します。コマンドごとに別の色（青・オレンジ・紫…の順）が付き、確認対象のコマンドは濃い背景に白文字、それ以外は同系色の薄い背景に黒文字になります。文字色と背景色を両方指定しているので、ライト / ダークどちらのテーマでも読めます。
+`.config/herdr/local-plugins/permission-highlight` は自作の herdr プラグインです（Rex でも同じスクリプトで動きます）。Claude Code が `&&` や `;` でつながった複合コマンドの権限確認を出したとき、どの部分が確認対象かをポップアップで表示します。コマンドごとに別の色（青・オレンジ・紫…の順）が付き、確認対象のコマンドは濃い背景に白文字、それ以外は同系色の薄い背景に黒文字になります。文字色と背景色を両方指定しているので、ライト / ダークどちらのテーマでも読めます。
 
-- Claude Code の `PermissionRequest` hook（`.config/claude/settings.json`）から `highlight.py hook` が呼ばれ、`herdr plugin pane open` でポップアップを開きます。
+- Claude Code の `PermissionRequest` hook（`.config/claude/settings.json`）から `highlight.py hook` が呼ばれ、ポップアップを開きます。herdr では `herdr plugin pane open`、Rex ではフローティングレイヤー（`session.new_layer`）を使います。
 - 判定は `settings.json` の `allow` / `ask` ルールとの簡易照合です（前方一致・ワイルドカード、読み取り専用コマンドの短いリスト）。Claude Code 本体の判定とは完全一致せず、`$(...)` の中身は対象外です。
 - 一部だけが確認対象の複合コマンドのときだけ表示します。単一コマンドや全部が対象の場合は何も表示しません。
 - 確認が来たペインを今見ていないときはポップアップを出しません。バックグラウンドの `highlight.py watch` がそのペインのフォーカスを監視し、移動してきた時点で表示します（承認済み・600秒経過・同じペインに新しい確認が来た場合は破棄）。
 - ポップアップでは `y` で許可、`n` で拒否、`a` で「今後も許可」を選べます（Claude のダイアログから選択肢の番号を読み取り、そのキーを Claude のペインに送ります。「今後も許可」は選択肢があるときだけ表示）。閉じるのは `x` だけで、それ以外のキー（Esc・Enter・矢印を含む）は無視します。Claude 側で先に回答した場合は自動で閉じます。
+- 使うマルチプレクサは Claude を動かしているペインの環境変数で自動判定します（`HERDR_ENV=1` なら herdr、なければ `REX_BLOCK` があれば Rex）。Rex ではプラグイン登録は不要で、hook だけで動きます。Rex のフォーカス判定は「そのセッションのアクティブなウィンドウで選択中か」までで、別のセッションを表示中かどうかは判別できません。
 - デフォルトでは自動で閉じません。環境変数 `PERMISSION_HIGHLIGHT_TIMEOUT`（秒）を設定すると、その秒数で自動的に閉じます。
 - `./bin/setup_mac` が `~/.config/herdr/local-plugins` へのリンクと `herdr plugin link` を行います。手動で登録する場合は以下です：
 
