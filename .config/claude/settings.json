@@ -160,9 +160,7 @@
     "gopls-lsp@claude-plugins-official": true,
     "modern-go-guidelines@goland-claude-marketplace": true,
     "security-guidance@claude-plugins-official": true,
-    "crit@crit": true,
-    "yomiyasu@yomiyasu": true,
-    "ponytail@ponytail": true
+    "crit@crit": true
   },
   "extraKnownMarketplaces": {
     "goland-claude-marketplace": {
@@ -181,18 +179,6 @@
       "source": {
         "source": "github",
         "repo": "tomasz-tomczyk/crit"
-      }
-    },
-    "yomiyasu": {
-      "source": {
-        "source": "github",
-        "repo": "nanaism/yomiyasu"
-      }
-    },
-    "ponytail": {
-      "source": {
-        "source": "github",
-        "repo": "DietrichGebert/ponytail"
       }
     }
   },
