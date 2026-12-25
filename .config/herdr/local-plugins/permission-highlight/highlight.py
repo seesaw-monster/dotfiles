@@ -4,7 +4,7 @@
 Subcommands:
   hook  Claude Code PermissionRequest hook. Reads the hook JSON from stdin,
         finds the sub-commands that are not covered by an allow rule and shows
-        the herdr popup when that actually helps (some, but not all, of the
+        the popup when that actually helps (some, but not all, of the
         sub-commands are blocked). When the Claude pane is not the one being
         looked at, a detached `watch` process waits until it gets focus.
         Never prints anything and always exits 0, so Claude Code falls back
@@ -15,6 +15,10 @@ Subcommands:
         parts coloured. y / n / a answer Claude's permission dialog (by
         sending the matching number key to the Claude pane); x closes the
         popup and every other key is ignored.
+
+Works inside herdr (popup pane) and Rex (floating layer). The multiplexer is
+detected from the environment of the Claude pane: HERDR_ENV=1 selects herdr,
+otherwise REX_BLOCK selects Rex.
 
 The permission check is a deliberately simple approximation of Claude Code's own
 logic (prefix / glob matching of Bash(...) rules plus a short read-only list).
@@ -332,8 +336,12 @@ def run_hook():
         data = json.load(sys.stdin)
     except Exception:
         return
-    if data.get("tool_name") != "Bash" or os.environ.get("HERDR_ENV") != "1":
+    if data.get("tool_name") != "Bash":
         return
+    backend, pane_id = detect_backend()
+    if backend is None:
+        return
+    set_backend(backend)
     command = (data.get("tool_input") or {}).get("command")
     if not isinstance(command, str) or not command.strip():
         return
@@ -343,11 +351,14 @@ def run_hook():
     if not worth_showing(segments):
         return
 
-    pane_id = os.environ.get("HERDR_PANE_ID") or ""
     fd, path = tempfile.mkstemp(prefix="permission-highlight-", suffix=".json")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            json.dump({"segments": segments, "pane_id": pane_id}, handle, ensure_ascii=False)
+            json.dump(
+                {"segments": segments, "pane_id": pane_id, "backend": backend},
+                handle,
+                ensure_ascii=False,
+            )
         # Only an explicit "not focused" defers the popup; when the focus
         # state is unknown, showing it right away is the safer default.
         if pane_focused(pane_id) is False:
@@ -358,7 +369,7 @@ def run_hook():
                 stderr=subprocess.DEVNULL,
                 start_new_session=True,
             )
-        elif not open_popup(path):
+        elif not open_popup(pane_id, path):
             raise RuntimeError("popup failed")
     except Exception:
         # The viewer removes the file itself once it has opened.
@@ -368,11 +379,42 @@ def run_hook():
             pass
 
 
-def herdr_run(*args):
-    """Run a herdr CLI command and return stdout, or None on any failure."""
+# --- Multiplexer backends -------------------------------------------------
+#
+# Everything that talks to the terminal multiplexer goes through the
+# functions below (pane_focused, read_dialog, send_keys, open_popup) so the
+# rest of the file stays multiplexer-agnostic. BACKEND is set once per
+# process: from the environment in `hook`, from the payload in `watch` / `view`
+# (the popup's own environment points at the popup, not at the Claude pane).
+
+BACKEND = None
+# Popup height in rows; Rex needs a fraction of the window, so it is derived.
+REX_POPUP_ROWS = 16
+
+
+def detect_backend():
+    """Return (backend, pane_id) for the pane running Claude, or (None, "").
+
+    herdr is checked first: a herdr pane started inside Rex inherits
+    REX_BLOCK too, and the innermost multiplexer is the one that owns the pane.
+    """
+    if os.environ.get("HERDR_ENV") == "1":
+        return "herdr", os.environ.get("HERDR_PANE_ID") or ""
+    if os.environ.get("REX_BLOCK"):
+        return "rex", os.environ["REX_BLOCK"]
+    return None, ""
+
+
+def set_backend(name):
+    global BACKEND
+    BACKEND = name if name in ("herdr", "rex") else None
+
+
+def _run_cli(binary, *args):
+    """Run a multiplexer CLI and return stdout, or None on any failure."""
     try:
         return subprocess.run(
-            [os.environ.get("HERDR_BIN_PATH") or "herdr", *args],
+            [binary, *args],
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
@@ -383,10 +425,40 @@ def herdr_run(*args):
         return None
 
 
+def herdr_run(*args):
+    return _run_cli(os.environ.get("HERDR_BIN_PATH") or "herdr", *args)
+
+
+def rex_run(*args):
+    return _run_cli(os.environ.get("REX_BIN_PATH") or "rex", *args)
+
+
+def rex_json(*args):
+    out = rex_run(*args)
+    try:
+        return json.loads(out)
+    except (TypeError, ValueError):
+        return None
+
+
 def pane_focused(pane_id):
     """True / False, or None when the pane or its state cannot be read."""
     if not pane_id:
         return None
+    if BACKEND == "rex":
+        # A pane counts as focused when it is the focused block of the
+        # session's active window. Which session the user is looking at is not
+        # visible from here, so another session being on screen is not detected.
+        info = rex_json("session", "inspect", pane_id, "--json")
+        try:
+            windows = info["windows"]
+            active = info["active_window_id"]
+        except (TypeError, KeyError):
+            return None
+        for window in windows:
+            if window.get("focused_block_id") == pane_id:
+                return window.get("window_id") == active
+        return False
     out = herdr_run("pane", "get", pane_id)
     try:
         return bool(json.loads(out)["result"]["pane"]["focused"])
@@ -398,7 +470,29 @@ def read_dialog(pane_id):
     """Visible text of the Claude pane, or None when it cannot be read."""
     if not pane_id:
         return None
+    if BACKEND == "rex":
+        # `rex capture` returns the scrollback as well. An old dialog that has
+        # scrolled away must not count as the current one, so only the last
+        # `rows` lines (the screen) are kept.
+        size = rex_json("block", "call", "--block", pane_id, "size")
+        text = rex_run("capture", "-b", pane_id)
+        try:
+            rows = int(size["rows"])
+        except (TypeError, KeyError, ValueError):
+            return None
+        if text is None or rows <= 0:
+            return None
+        return "\n".join(text.splitlines()[-rows:])
     return herdr_run("pane", "read", pane_id, "--source", "visible", "--format", "text")
+
+
+def send_keys(pane_id, key):
+    """Send one key ("1", "enter", ...) to the pane. True on success."""
+    if BACKEND == "rex":
+        if len(key) == 1:
+            return rex_run("send", "-b", pane_id, key) is not None
+        return rex_run("send-key", "-b", pane_id, key) is not None
+    return herdr_run("pane", "send-keys", pane_id, key) is not None
 
 
 def parse_options(text):
@@ -437,7 +531,48 @@ def parse_options(text):
     return options if "yes" in options and "no" in options else None
 
 
-def open_popup(path):
+def rex_open_popup(pane_id, path):
+    """Open the viewer in a floating layer on the Claude pane's window."""
+    info = rex_json("block", "inspect", pane_id, "--json")
+    size = rex_json("block", "call", "--block", pane_id, "size")
+    try:
+        session_id = info["session_id"]
+        window_id = info["block"]["window_id"]
+    except (TypeError, KeyError):
+        return False
+    try:
+        height = min(max(REX_POPUP_ROWS / int(size["rows"]), 0.25), 0.8)
+    except (TypeError, KeyError, ValueError, ZeroDivisionError):
+        height = 0.4
+    env = {"PERMISSION_HIGHLIGHT_FILE": path}
+    timeout_value = os.environ.get("PERMISSION_HIGHLIGHT_TIMEOUT")
+    if timeout_value:
+        env["PERMISSION_HIGHLIGHT_TIMEOUT"] = timeout_value
+    request = {
+        "session_id": session_id,
+        "window_id": window_id,
+        "bounds": [0.1, round((1 - height) / 2, 3), 0.8, round(height, 3)],
+        "focus": True,
+        "layout": {
+            "block": {
+                "flavor": "com.superlogical.terminal.shell",
+                "label": "Permission",
+                # The layer closes by itself when the viewer exits
+                # (terminal option exit.on_completion defaults to true).
+                "options": {
+                    "shell": "none",
+                    "command": [sys.executable, os.path.abspath(__file__), "view"],
+                    "env": env,
+                },
+            }
+        },
+    }
+    return rex_run("api", "call", "session.new_layer", json.dumps(request)) is not None
+
+
+def open_popup(pane_id, path):
+    if BACKEND == "rex":
+        return rex_open_popup(pane_id, path)
     env_args = ["--env", f"PERMISSION_HIGHLIGHT_FILE={path}"]
     timeout_value = os.environ.get("PERMISSION_HIGHLIGHT_TIMEOUT")
     if timeout_value:
@@ -460,9 +595,11 @@ def run_watch():
     pid_file = None
     try:
         with open(path, encoding="utf-8") as handle:
-            pane_id = json.load(handle).get("pane_id") or ""
+            payload = json.load(handle)
+        pane_id = payload.get("pane_id") or ""
         if not pane_id:
             return
+        set_backend(payload.get("backend") or "herdr")
         # A newer request for the same pane replaces this watcher.
         safe = re.sub(r"[^A-Za-z0-9_-]", "_", pane_id)
         pid_file = Path(tempfile.gettempdir()) / f"permission-highlight-{safe}.pid"
@@ -486,7 +623,7 @@ def run_watch():
                     if time.monotonic() - gone_since >= DIALOG_GONE_GRACE:
                         return
             if present and pane_focused(pane_id) is True:
-                opened = open_popup(path)
+                opened = open_popup(pane_id, path)
                 return
             time.sleep(POLL_INTERVAL)
     finally:
@@ -665,12 +802,12 @@ def answer(pane_id, choice):
     number = options.get(choice) if options else None
     if number is None:
         return False
-    if herdr_run("pane", "send-keys", pane_id, str(number)) is None:
+    if not send_keys(pane_id, str(number)):
         return False
     time.sleep(0.4)
     after = parse_options(read_dialog(pane_id))
     if after and after.get("selected") == number:
-        herdr_run("pane", "send-keys", pane_id, "enter")
+        send_keys(pane_id, "enter")
     return True
 
 
@@ -690,6 +827,7 @@ def run_view():
         except OSError:
             pass
     pane_id = payload.get("pane_id") or ""
+    set_backend(payload.get("backend") or "herdr")
     options = parse_options(read_dialog(pane_id))
     choices = {c for c in ("yes", "no", "always") if options and c in options}
 
